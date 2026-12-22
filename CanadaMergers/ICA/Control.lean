@@ -61,7 +61,9 @@ structure AcquisitionFacts where
 
 /-- Returns the manner, or `none` when the facts are not one of the s. 28(1)
 manners (in which case, under s. 28(1), there is no acquisition of control of
-a Canadian business). An asset deal whose "all or substantially all" finding
+a Canadian business). One example is buying the shares of a corporation
+incorporated outside Canada that carries on the business itself through a
+branch; Part IV.1 can still apply to it (s. 25.1(c)). An asset deal whose "all or substantially all" finding
 is still undetermined also returns `none`; check `mannerUndetermined` first,
 because that `none` means "not decided yet", not "no control". -/
 def mannerOf (f : AcquisitionFacts) : Option Manner :=
@@ -71,6 +73,9 @@ def mannerOf (f : AcquisitionFacts) : Option Manner :=
           f.acquiredEntityIncorporatedInCanada then some .a
   else if !f.acquiresAnyCorporation then some .b
   else if f.acquiresForeignParentCorporation then some .dII
+  else if f.acquiredEntityCarriesOnBusiness && f.acquiredEntityIsCorporation then none
+    -- incorporated outside Canada and carrying on the business itself: not
+    -- within (a), (b) or (d)
   else some .dI
 
 /-- True when `mannerOf` cannot answer yet: an asset deal with the "all or

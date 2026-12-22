@@ -79,10 +79,10 @@ def isCrownId (g : Group) (i : Nat) : Bool :=
   | none => false
 
 /-- s. 2(3): `a` is a subsidiary of the entity `b` if it is controlled
-(directly or indirectly) by `b`. An individual is not an entity (s. 2(1)). The
-function does not check `isIndividual`, so use it only where `b` is an entity. -/
+(directly or indirectly) by `b`. An individual is not an entity (s. 2(1)), so
+the answer is false if `b` is marked `isIndividual`. -/
 def isSubsidiaryOf (g : Group) (a b : Nat) : Bool :=
-  a != b && (controlChain g defaultFuel a).contains b
+  a != b && !((findNode g b).any (·.isIndividual)) && (controlChain g defaultFuel a).contains b
 
 /-- s. 2(2)(a)–(c): two members are affiliated if one is the subsidiary of
 the other, both are subsidiaries of the same entity, each is controlled by

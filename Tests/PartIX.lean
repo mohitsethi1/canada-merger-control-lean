@@ -117,6 +117,11 @@ def group : Group :=
 example : affiliatedPartIX group 2 3 = true := by decide +kernel
 example : affiliatedPartIX group 7 3 = true := by decide +kernel
 example : isSubsidiaryOf group 7 1 = true := by decide +kernel
+-- s. 2(3): a corporation is not a "subsidiary" of an individual who controls
+-- it, but the two are affiliated (s. 2(2)(c)).
+def founderGroup : Group := [{ id := 1, isIndividual := true }, { id := 2, controller := some 1 }]
+example : isSubsidiaryOf founderGroup 2 1 = false := by decide +kernel
+example : affiliated founderGroup 2 1 = true := by decide +kernel
 -- s. 108(2): Crown control alone does not affiliate for Part IX ...
 example : affiliatedPartIX group 5 6 = false := by decide +kernel
 -- ... but it does for s. 113.

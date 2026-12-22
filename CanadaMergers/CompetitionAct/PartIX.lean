@@ -157,10 +157,13 @@ structure PriorCompliance where
   furtherAcquisitionNoticed : Bool := false
   /-- s. 115(3)(a): carried out in accordance with that description. -/
   carriedOutAsDescribed : Bool := false
-  /-- s. 115(3)(b): days before the further acquisition on which the
-  additional written notice was given (must be within 21 and at least 7).
-  Count clear days, leaving out both the day of the notice and the day of the
-  acquisition (Interpretation Act s. 27(1), which s. 108(3) applies). -/
+  /-- s. 115(3)(b): clear days between the day the additional written notice was
+  given and the day of the further acquisition, leaving out both days; it must
+  be 7 to 20. The notice must be given "within twenty-one, and at least seven,
+  days before". "At least" seven means seven clear days (Interpretation Act
+  s. 27(1)). "Within" twenty-one leaves out only the acquisition day
+  (s. 27(5)), so the earliest day is 21 days before, which is 20 clear days.
+  s. 108(3) applies both rules. -/
   additionalNoticeDaysBefore : Option Nat := none
   /-- s. 115(4): the further acquisition is completed within one year after
   the s. 115(2) notice. -/
@@ -276,8 +279,10 @@ own words: (a) "real property or goods" and (e) "a Canadian resource
 property" are asset acquisitions; (b) "voting shares or ... an interest in a
 combination"; (c) "voting shares, an interest in a combination or assets";
 (d) collateral, receivables, foreclosure, default or work-out (any of them);
-(f) "equity interests in an entity" (here, voting shares). For a mixed deal
-under s. 110(3.1) only (c) and (d) are applied automatically, because the
+(f) "equity interests in an entity", which under s. 108(1) means shares of a
+corporation or, for any other entity, interests in its profits or in its assets
+on dissolution (here, voting shares, or an interest in a combination that is an
+entity). For a mixed deal under s. 110(3.1) only (c) and (d) are applied automatically, because the
 others can describe only one leg of it; see `warnings`. -/
 def isAssetDeal : Transaction → Bool
   | .assets .. => true
@@ -302,7 +307,7 @@ def exemptionsFound (d : Deal) : List Note :=
     (s111 && e.giftOrSuccession, ⟨"s. 111(c)", "gift, intestate succession or testamentary disposition"⟩),
     (s111 && e.creditorAcquisition, ⟨"s. 111(d)", "creditor acquisition in a good-faith ordinary-course credit transaction"⟩),
     (s111 && a && e.resourcePropertyFarmIn, ⟨"s. 111(e)", "farm-in of a Canadian resource property"⟩),
-    (s111 && sh && e.resourceEquityFarmIn, ⟨"s. 111(f)", "equity farm-in for a Canadian resource property"⟩),
+    (s111 && (sh || ci) && e.resourceEquityFarmIn, ⟨"s. 111(f)", "equity farm-in for a Canadian resource property"⟩),
     (s112 && e.jvAgreement && e.jvNoChangeOfControl && e.jvRestrictedAndTerminable,
       ⟨"s. 112", "combination that is a joint venture meeting paras. (a) to (c)"⟩),
     (e.allPartiesAffiliates, ⟨"s. 113(a)", "all parties are affiliates of each other"⟩),
@@ -329,10 +334,10 @@ def priorComplianceRelief (d : Deal) : Option Note :=
     some ⟨"s. 115(1)", "same s. 110(3)/(6) limit already complied with within the previous three years"⟩
   else
     let noticeOk := match p.additionalNoticeDaysBefore with
-      | some n => 7 ≤ n && n ≤ 21
+      | some n => 7 ≤ n && n ≤ 20
       | none => false
     if p.furtherAcquisitionNoticed && p.carriedOutAsDescribed && noticeOk && p.completedWithinOneYear then
-      some ⟨"s. 115(2)–(4)", "further acquisition over 50% noticed at the earlier filing, carried out as described, additional notice 7–21 days before, completed within one year"⟩
+      some ⟨"s. 115(2)–(4)", "further acquisition over 50% noticed at the earlier filing, carried out as described, additional notice within 21, and at least 7, days before, completed within one year"⟩
     else none
 
 /-! ## The result -/

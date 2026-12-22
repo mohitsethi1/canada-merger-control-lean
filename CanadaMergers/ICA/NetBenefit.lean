@@ -51,8 +51,9 @@ def deemedCompleteAfter (received : Date) : Date := received.addDays 15
 
 /-- National security events during a net benefit review (s. 21(2)–(8)). All
 dates are optional. A s. 25.2(1) notice counts only if sent before the end of
-the 45-day period (s. 21(2), (3)) or, after a s. 22 notice, the 30-day period
-(s. 22(3)); `decisionDeadline` ignores one sent later. -/
+the 45-day period (s. 21(2), (3)) or, after a s. 22 notice, before the end of
+the 30-day period or any further period agreed under s. 22(1) (s. 22(3));
+`decisionDeadline` ignores one sent later. -/
 structure NSEvents where
   /-- s. 25.2(1) notice sent -/
   notice : Option Date := none
@@ -75,8 +76,13 @@ structure Timeline where
   certified : Date
   /-- s. 22(1): extension notice sent within the 45 days -/
   s22Notice : Option Date := none
-  /-- s. 21(2)–(8), s. 22(1): any further period agreed with the applicant -/
-  agreedEnd : Option Date := none
+  /-- s. 22(1): end of any further period agreed after the s. 22(1) notice. Used
+  only with `s22Notice`. -/
+  s22AgreedEnd : Option Date := none
+  /-- s. 21(2)–(8), including where s. 22(3) applies them: end of any further
+  period agreed after a national security notice or order. Used only where one
+  of those subsections applies. -/
+  nsAgreedEnd : Option Date := none
   ns : NSEvents := {}
   deriving Repr
 
@@ -114,21 +120,21 @@ def nsAdjusted (ns : NSEvents) : Option (String × Date) :=
 sent by then, the Minister is deemed satisfied (s. 21(9), s. 22(4)), unless a
 s. 23(1) notice has been sent. Returns the provision and the date. -/
 def decisionDeadline (t : Timeline) : String × Date :=
-  let windowEnd := match t.s22Notice with
-    | some n => n.addDays 30
-    | none => t.certified.addDays 45
+  -- The period before any national security extension. s. 22(3) puts the s. 22
+  -- period, as extended by agreement, in place of the 45 days in s. 21(2)–(8).
+  let window : String × Date := match t.s22Notice, t.s22AgreedEnd with
+    | some _, some a => ("s. 22(1), agreed further period", a)
+    | some n, none => ("s. 22(1)", n.addDays 30)
+    | none, _ => ("s. 21(1)", t.certified.addDays 45)
   let nsInTime := match t.ns.notice with
-    | some n => n.lt windowEnd || n == windowEnd
+    | some n => n.le window.2
     | none => true
-  match t.agreedEnd with
-  | some a => ("agreed further period", a)
-  | none =>
-    match (if nsInTime then nsAdjusted t.ns else none) with
-    | some r => r
-    | none =>
-      match t.s22Notice with
-      | some n => ("s. 22(1)", n.addDays 30)
-      | none => ("s. 21(1)", t.certified.addDays 45)
+  match (if nsInTime then nsAdjusted t.ns else none) with
+  | some r =>
+    match t.nsAgreedEnd with
+    | some a => ("s. 21(2)–(8), agreed further period", a)
+    | none => r
+  | none => window
 
 /-- s. 23(1): after a notice that the Minister is not satisfied, 30 days to
 make representations and submit undertakings (or an agreed further period). -/

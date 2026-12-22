@@ -50,6 +50,26 @@ example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { 
 -- s. 111(c) (gift or succession) reaches any of them.
 example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { giftOrSuccession := true } }).notifiable = false := by decide +kernel
 
+-- s. 111(f) (equity farm-in) can exempt an interest in a combination that is an
+-- entity, such as a partnership (ss. 108(1), 110(6)), but not an asset deal.
+def farmIn : Deal := { parties := big, tx := .combinationInterest t120 true (Share.pct 0) (Share.pct 40) (Share.pct 0) (Share.pct 40) }
+example : (check cfg farmIn).notifiable = true := by decide +kernel
+example : (check cfg { farmIn with exemptions := { resourceEquityFarmIn := true } }).notifiable = false := by decide +kernel
+example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { resourceEquityFarmIn := true } }).notifiable = true := by decide +kernel
+-- s. 113(a): a majority holder buying more is exempt, because all the parties
+-- are already affiliates.
+example : (check cfg { topUp with exemptions := { allPartiesAffiliates := true } }).notifiable = false := by decide +kernel
+
+/-! ## s. 115(3)(b): "within twenty-one, and at least seven, days before" -/
+
+-- Counted in clear days: 7 to 20.
+def further (clearDays : Nat) : Deal :=
+  { parties := big, tx := .shares t120 true false (Share.pct 40) (Share.pct 60), prior := { furtherAcquisitionNoticed := true, carriedOutAsDescribed := true, additionalNoticeDaysBefore := some clearDays, completedWithinOneYear := true } }
+example : (check cfg (further 6)).notifiable = true := by decide +kernel
+example : (check cfg (further 7)).notifiable = false := by decide +kernel
+example : (check cfg (further 20)).notifiable = false := by decide +kernel
+example : (check cfg (further 21)).notifiable = true := by decide +kernel
+
 /-! ## s. 115 and mixed deals -/
 
 -- A mixed asset and share deal whose asset leg alone exceeds $93M is still
@@ -161,5 +181,18 @@ open CanadaMergers.ICA.NetBenefit
 example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { notice := some ⟨2026, 4, 20⟩ } }).2 = ⟨2026, 4, 16⟩ := by decide +kernel
 -- Sent on April 16 itself, it is in time and moves the deadline later.
 example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { notice := some ⟨2026, 4, 16⟩ } }).2 ≠ ⟨2026, 4, 16⟩ := by decide +kernel
+-- s. 22(1): a further period agreed after a s. 22 notice, to June 30.
+def agreed : Timeline := { certified := ⟨2026, 3, 2⟩, s22Notice := some ⟨2026, 4, 10⟩, s22AgreedEnd := some ⟨2026, 6, 30⟩ }
+example : (decisionDeadline agreed).2 = ⟨2026, 6, 30⟩ := by decide +kernel
+-- s. 22(3): a national security order still extends it. Order on May 20, 45
+-- days to July 4, then 30 more to August 3.
+example : (decisionDeadline { agreed with ns := { notice := some ⟨2026, 4, 14⟩, order := some ⟨2026, 5, 20⟩ } }).2 = ⟨2026, 8, 3⟩ := by decide +kernel
+-- A national security notice after the 30 days, but within the agreed period,
+-- is in time; one sent after the agreed period is not.
+example : (decisionDeadline { agreed with ns := { notice := some ⟨2026, 5, 20⟩ } }).2 = ⟨2026, 8, 3⟩ := by decide +kernel
+example : (decisionDeadline { agreed with ns := { notice := some ⟨2026, 7, 1⟩ } }).2 = ⟨2026, 6, 30⟩ := by decide +kernel
+-- A further period agreed under s. 21(2) counts only if s. 21(2) applies.
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, nsAgreedEnd := some ⟨2026, 8, 31⟩, ns := { notice := some ⟨2026, 4, 1⟩ } }).2 = ⟨2026, 8, 31⟩ := by decide +kernel
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, nsAgreedEnd := some ⟨2026, 8, 31⟩ }).2 = ⟨2026, 4, 16⟩ := by decide +kernel
 
 end Tests.EdgeCasesICA

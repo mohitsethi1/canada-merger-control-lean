@@ -53,6 +53,10 @@ example : isOutcome (check (cultural (6 * million)) y2026) .reviewable = true :=
 example : isOutcome (check (cultural (4 * million)) y2026) .notifiable = true := by decide +kernel
 -- Below the limit it is notifiable, and s. 15 may still bring it into review.
 example : (check (cultural (4 * million)) y2026).s15Possible = true := by decide +kernel
+-- Realization of security (s. 10(1.1)): Part IV, including s. 15, does not
+-- apply, but the notice under Part III is still required.
+example : (check { cultural (6 * million) with s10_1_1 := true } y2026).s15Possible = false := by decide +kernel
+example : isOutcome (check { cultural (6 * million) with s10_1_1 := true } y2026) .notifiable = true := by decide +kernel
 
 /-- Indirect acquisition (s. 28(1)(d)(ii)) by a WTO investor: not reviewable
 (s. 14.1(4)); notifiable. -/
@@ -108,6 +112,11 @@ example : acquiresControl .corporation (Share.pct 25) .undetermined (some true) 
 example : mannerOf {} = some .a := by decide +kernel
 example : mannerOf { acquiredEntityIncorporatedInCanada := false, acquiresForeignParentCorporation := true, acquiredEntityCarriesOnBusiness := false } = some .dII := by decide +kernel
 example : mannerOf { assetDeal := true, allOrSubstantiallyAll := .met } = some .c := by decide +kernel
+-- A corporation incorporated outside Canada that carries on the business
+-- itself (a branch): none of the s. 28(1) manners.
+example : mannerOf { acquiredEntityIncorporatedInCanada := false } = none := by decide +kernel
+-- A Canadian holding corporation that controls the operating company: (d)(i).
+example : mannerOf { acquiredEntityCarriesOnBusiness := false } = some .dI := by decide +kernel
 
 /-! ## Canadian status (s. 26) -/
 

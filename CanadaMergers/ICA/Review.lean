@@ -250,7 +250,9 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
     let notify (extra : List Note) : Result :=
       { outcome := .notifiable, s15Possible := s15, partIV1Applies := pIV1,
         notes := extra ++ [⟨"s. 11(b), s. 12", "notifiable: notice before implementation or within 30 days after"⟩] }
-    if c.s10_1_1 then notify (warn ++ [⟨"s. 10(1.1)", "Part IV does not apply (realization of security)"⟩])
+    -- s. 15 is in Part IV, so s. 10(1.1) switches it off too.
+    if c.s10_1_1 then
+      { notify (warn ++ [⟨"s. 10(1.1)", "Part IV, including s. 15, does not apply (realization of security)"⟩]) with s15Possible := false }
     else
     -- s. 14.1(4) applies "despite paragraphs 14(1)(c) and (d)", so the s. 14(2)
     -- split is not needed for an indirect acquisition by or from a WTO investor.
