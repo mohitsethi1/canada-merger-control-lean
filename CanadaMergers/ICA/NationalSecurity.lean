@@ -45,11 +45,6 @@ inductive Route where
   | partIV1Only (infoCertified : Option Date) (implemented : Option Date)
   deriving Repr
 
-/-- Five years after a date (s. 2(c)(ii)). -/
-def fiveYearsAfter (d : Date) : Date := d.addYears 5
-
-def earlier (a b : Date) : Date := if a.le b then a else b
-
 /-- Regulations s. 2: last day for a notice under s. 25.2(1). `none` where the
 period has no end yet (a s. 25.1(c) investment with neither date). -/
 def noticeDeadline : Route → Option Date
@@ -57,9 +52,9 @@ def noticeDeadline : Route → Option Date
   | .reviewed c => some (c.addDays 45)                       -- s. 2(b)
   | .partIV1Only info impl =>                                -- s. 2(c)
     match info, impl with
-    | some i, some m => some (earlier (i.addDays 45) (fiveYearsAfter m))
+    | some i, some m => some ((i.addDays 45).earlier (m.addYears 5))
     | some i, none => some (i.addDays 45)
-    | none, some m => some (fiveYearsAfter m)
+    | none, some m => some (m.addYears 5)
     | none, none => none
 
 /-- Regulations s. 4: last day for an order under s. 25.3(1). If a s. 25.2(1)

@@ -2,5 +2,5 @@
 build/
 __pycache__/
 
-# Local copies of the deal template
-Checks/Local*.lean
+# Your own copies of Example.lean
+Local*.lean

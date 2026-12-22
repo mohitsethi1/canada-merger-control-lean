@@ -131,7 +131,26 @@ example : affiliatedPartIX group 2 5 = false := by decide +kernel
 -- s. 108(2) covers two entities both controlled by the Crown (5 and 6), not the
 -- Crown and a corporation it controls (4 and 5).
 example : affiliatedPartIX group 4 5 = true := by decide +kernel
-example : affiliatesOf group 5 = [4] := by decide +kernel
+
+-- s. 113(a): all the parties are affiliates of each other.
+example : allAffiliatesOfEachOther group [5, 6] = true := by decide +kernel
+example : allAffiliatesOfEachOther group [2, 5] = false := by decide +kernel
+-- s. 2(4)(a): more than 50% of the votes, and enough to elect a majority.
+example : corporationControlled (Share.pct 51) true = true := by decide
+example : corporationControlled (Share.pct 50) true = false := by decide
+example : corporationControlled (Share.pct 51) false = false := by decide
+-- s. 2(4)(b)(ii): a corporation without share capital.
+example : corporationControlledByCrown false true ⟨6, 10⟩ = true := by decide
+example : corporationControlledByCrown false true ⟨5, 10⟩ = false := by decide
+example : corporationControlledByCrown false false ⟨6, 10⟩ = false := by decide
+-- s. 2(4)(c): more than 50% of the profits, or of the assets on dissolution.
+example : nonCorporationControlled (Share.pct 50) (Share.pct 51) = true := by decide
+example : nonCorporationControlled (Share.pct 50) (Share.pct 50) = false := by decide
+-- NTR s. 15(1), (2).
+example : NTR.securitizationExempt true true true = true := by decide
+example : NTR.securitizationExempt true false false = true := by decide
+example : NTR.securitizationExempt true false true = false := by decide
+example : NTR.securitizationExempt false true false = false := by decide
 
 /-! ## Waiting period (ss. 108(3)–(4), 114(2), 123) -/
 
@@ -174,7 +193,7 @@ example : isHoliday noHolidays ⟨2027, 12, 29⟩ = false := by decide +kernel
 /-! ## NTR (SOR/87-348) -/
 
 -- s. 2 "reference date": with no notification, 30 days before the transfer.
-example : NTR.referenceDate none .other ⟨2026, 7, 31⟩ = ⟨2026, 7, 1⟩ := by decide +kernel
+example : NTR.referenceDate none ⟨2026, 7, 31⟩ = ⟨2026, 7, 1⟩ := by decide +kernel
 -- ss. 6–7: audited statements to a period end no more than 15 months before.
 example : NTR.auditedStatementsUsable ⟨2025, 12, 31⟩ ⟨2026, 7, 1⟩ = true := by decide +kernel
 example : NTR.auditedStatementsUsable ⟨2025, 3, 31⟩ ⟨2026, 7, 1⟩ = false := by decide +kernel

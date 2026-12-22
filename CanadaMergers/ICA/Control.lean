@@ -96,12 +96,6 @@ substantially all" finding (s. 28(1)(c)) undetermined. -/
 def mannerUndetermined (f : AcquisitionFacts) : Bool :=
   f.assetDeal && f.allOrSubstantiallyAll == .undetermined
 
-/-- s. 14(1): direct acquisitions are those under s. 14(1)(a) and (b)
-(manners (a), (b), (c), (d)(i)); indirect acquisitions are (d)(ii). -/
-def Manner.isIndirect : Manner → Bool
-  | .dII => true
-  | _ => false
-
 /-- s. 28(2)(b): an entity controls another entity directly where it owns a
 majority of the voting interests, or, for a corporation, owns less than a
 majority but controls it in fact through ownership of one-third or more of
@@ -134,19 +128,5 @@ def acquiresControl (kind : EntityKind) (acquired : Share)
     else if acquired.geFrac 1 3 then                        -- s. 28(3)(c)
       if notControlledInFact == .met then .notMet else .met
     else .notMet                                            -- s. 28(3)(d)
-
-/-- Which provision applied, for the report. Pass the same `ministerial` value
-as for `acquiresControl`: s. 28(3) is subject to s. 28(4) to (5), (6.1) and
-(6.2). -/
-def acquiresControlCite (kind : EntityKind) (acquired : Share)
-    (ministerial : Option Bool := none) : String :=
-  match ministerial with
-  | some true => "s. 28(4) to (5), (6.1), (6.2): determined or declared to be an acquisition of control"
-  | some false => "s. 28(4) to (5), (6.1), (6.2): determined or declared not to be an acquisition of control"
-  | none =>
-    if acquired.isMajority then "s. 28(3)(a): deemed acquisition of control"
-    else if kind != .corporation then "s. 28(3)(b): deemed not an acquisition of control"
-    else if acquired.geFrac 1 3 then "s. 28(3)(c): presumed acquisition of control unless not controlled in fact"
-    else "s. 28(3)(d): deemed not an acquisition of control"
 
 end CanadaMergers.ICA

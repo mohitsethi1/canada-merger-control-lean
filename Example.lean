@@ -1,14 +1,13 @@
 import CanadaMergers
 
 /-!
-# Template: check one deal
+# Example: check one deal
 
-Illustration only. Not legal advice. The figures below are made up.
+Made-up figures. Not legal advice.
 
-Copy this file to `Checks/LocalDeal.lean` (git-ignored), change everything
-marked CHANGE, and build (`lake build Checks`) or open it in VS Code with the
-Lean extension. Do not commit real deal facts. The `#eval` lines
-print the answer with the provisions relied on.
+To run your own, copy this file to `Local.lean` (git ignores `Local*.lean`),
+change everything marked CHANGE, and run `lake env lean Local.lean`. Do not
+commit real deal facts.
 
 Every figure is in Canadian dollars. Shares are `Share.pct n` for n%, or
 `⟨votes, totalVotes⟩`.
@@ -16,7 +15,7 @@ Every figure is in Canadian dollars. Shares are `Share.pct n` for n%, or
 
 open CanadaMergers
 
-namespace Checks.MyDeal
+namespace Example
 
 /-! ## 1. Competition Act, Part IX: is a pre-merger notification needed? -/
 
@@ -59,4 +58,4 @@ def icaCase : Case :=
 open CanadaMergers.ICA in
 #eval checkForYear icaCase 2026
 
-end Checks.MyDeal
+end Example

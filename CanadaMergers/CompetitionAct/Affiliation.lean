@@ -116,10 +116,6 @@ def affiliatedPartIX (g : Group) (a b : Nat) : Bool := affiliated g a b true
 /-- Affiliation as used in s. 113 (s. 108(2) does not apply there). -/
 def affiliatedS113 (g : Group) (a b : Nat) : Bool := affiliated g a b false
 
-/-- Every member of `g` affiliated with `party` for Part IX purposes. -/
-def affiliatesOf (g : Group) (party : Nat) : List Nat :=
-  (g.filter (fun n => affiliatedPartIX g party n.id)).map (fun n => n.id)
-
 /-- s. 113(a): all the parties are affiliates of each other. -/
 def allAffiliatesOfEachOther (g : Group) (parties : List Nat) : Bool :=
   parties.all (fun a => parties.all (fun b => a == b || affiliatedS113 g a b))

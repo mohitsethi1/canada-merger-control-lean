@@ -1,6 +1,6 @@
-# Annual figures (ICA review thresholds, Competition Act Part IX threshold, filing fee)
+# Annual figures (ICA review thresholds and the Competition Act Part IX threshold)
 
-Compiled 2026-12-10 (2022 and 2023 Competition Act releases, the proposed 2027 filing fee and one link in section 4 added 2026-12-22) from Government of Canada pages (gazette.gc.ca, ised-isde.canada.ca, canada.ca, competition-bureau.canada.ca). Each figure gives the source URL and the publication, with the quoted sentence or, for 2022 to 2024, the title of the release. The proposed 2027 filing fee is summarized, not quoted. This is not an official version of those publications.
+Compiled 2026-12-10 (2022 and 2023 Competition Act releases added 2026-12-22) from Government of Canada pages (gazette.gc.ca, ised-isde.canada.ca, canada.ca, competition-bureau.canada.ca). Each figure gives the source URL and the publication, with the quoted sentence or, for 2022 to 2024, the title of the release. This is not an official version of those publications.
 
 ---
 
@@ -71,38 +71,3 @@ The Bureau announced that the threshold stayed at $93 million for 2022, 2023 and
 - 2024: "Pre-merger notification transaction-size threshold to remain at $93M in 2024" (February 28, 2024): https://www.canada.ca/en/competition-bureau/news/2024/02/pre-merger-notification-transaction-size-threshold-to-remain-at-93m-in-2024.html
 
 For 2025, no year-specific news release or Gazette notice was found. The 2026 release says the threshold "will remain at $93 million", and its quick facts say an unadjusted threshold "remains the same as the threshold in the previous year", which implies $93 million for 2025.
-
----
-
-## 3. Merger notification / ARC filing fee
-
-Current fee (from April 1, 2026): $90,198.19
-
-Source: Competition Bureau news release, "Competition Bureau announces adjustment to merger review filing fee, effective April 1, 2026", March 27, 2026.
-URL: https://www.canada.ca/en/competition-bureau/news/2026/03/competition-bureau-announces-adjustment-to-merger-review-filing-fee-effective-april-1-2026.html
-- "The Competition Bureau's filing fee for merger reviews will increase from $88,690.45 to $90,198.19, effective April 1, 2026."
-
-Corroborating: Competition Bureau Fees and Service Standards Handbook for Mergers and Merger-Related Matters (date modified 2026-04-01), https://competition-bureau.canada.ca/en/competition-bureau-fees-and-service-standards-handbook-mergers-and-merger-related-matters. Table 3 lists $90,198.19 for notifications and ARC requests. The amount appears only in the table, and the handbook says: "Note that the fee for notifications and ARC Requests is subject to an annual Consumer Price Index adjustment."
-
-Proposed change (not in force): on December 3, 2026 the Bureau opened a consultation on replacing the flat fee with $50,000 for a non-complex review and $160,000 for a complex review, expected to take effect April 1, 2027, subject to approval. Comments close January 15, 2027. https://competition-bureau.canada.ca/en/how-we-foster-competition/consultations/consultation-bureaus-proposal-update-filing-fees-merger-reviews
-
-Prior fee (April 1, 2025 to March 31, 2026): $88,690.45, per the 2026 release sentence above. The April 1, 2025 release (https://www.canada.ca/en/competition-bureau/news/2025/03/competition-bureau-announces-adjustment-to-merger-review-filing-fee-effective-april-1-2025.html) announced the 2025 adjustment.
-
----
-
-## 4. ICA policy statements (titles and official URLs only)
-
-- Policy Regarding Foreign Investments from State-Owned Enterprises in Critical Minerals under the Investment Canada Act (October 28, 2022; modified 2025-03-19)
-  https://ised-isde.canada.ca/site/investment-canada-act/en/policy-regarding-foreign-investments-state-owned-enterprises-critical-minerals-under-investment
-- Statement Regarding Investment by Foreign State-Owned Enterprises (December 7, 2012; modified 2024-06-26)
-  https://ised-isde.canada.ca/site/investment-canada-act/en/investment-canada-act/guidelines/statement-regarding-investment-foreign-state-owned-enterprises
-- Guidelines—Investment by state-owned enterprises—Net benefit assessment (section on the All Guidelines page)
-  https://ised-isde.canada.ca/site/investment-canada-act/en/investment-canada-act/guidelines/all-guidelines#p2
-- Guidelines on the National Security Review of Investments (March 24, 2021; revised March 5, 2025; modified 2025-06-25)
-  https://ised-isde.canada.ca/site/investment-canada-act/en/investment-canada-act/guidelines/guidelines-national-security-review-investments
-- Statement announcing the March 5, 2025 update, titled "Updated Guidelines on the National Security Review of Investments"
-  https://ised-isde.canada.ca/site/investment-canada-act/en/updated-guidelines-national-security-review-investments
-- Administrative Note on National Security Undertakings
-  https://ised-isde.canada.ca/site/investment-canada-act/en/administrative-note-national-security-undertakings
-- Administrative Note on Interim Conditions
-  https://ised-isde.canada.ca/site/investment-canada-act/en/administrative-note-interim-conditions

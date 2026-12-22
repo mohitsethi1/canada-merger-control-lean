@@ -3,7 +3,7 @@ import CanadaMergers.Common.Date
 import CanadaMergers.Common.Judgment
 
 /-!
-# Investment Canada Act, Part IV — net benefit review timeline and factors
+# Investment Canada Act, Part IV — net benefit review timeline
 
 Computed: the s. 12 notice deadline, the s. 15 cultural window, the
 s. 17(2)(b) deadline for an application filed after implementation, the end of
@@ -16,23 +16,13 @@ a Sunday or other holiday, Interpretation Act s. 26 lets the thing be done on th
 next day that is not one: see `Date.lastDayS26`. `decision` applies it.
 
 Judgment, taken as input: whether the Minister is satisfied that the
-investment is likely to be of net benefit to Canada (s. 21(1)), with the
-s. 20 factors listed.
+investment is likely to be of net benefit to Canada (s. 21(1)), taking into
+account the s. 20 factors.
 -/
 
 namespace CanadaMergers.ICA.NetBenefit
 
 open CanadaMergers
-
-/-- s. 20: factors to be taken into account, where relevant. -/
-def s20Factors : List Factor := [
-  ⟨"s. 20(a)", "effect on the level and nature of economic activity in Canada, including employment, resource processing, use of Canadian parts, components and services, and exports"⟩,
-  ⟨"s. 20(b)", "degree and significance of participation by Canadians in the Canadian business and in the industry in Canada"⟩,
-  ⟨"s. 20(c)", "effect on productivity, industrial efficiency, technological development, product innovation and product variety in Canada, including on intellectual property whose development was funded by the Government of Canada"⟩,
-  ⟨"s. 20(d)", "effect on competition within any industry in Canada"⟩,
-  ⟨"s. 20(e)", "compatibility with national industrial, economic and cultural policies, taking into account provincial objectives, including the effect on the use and protection of personal information about Canadians"⟩,
-  ⟨"s. 20(f)", "contribution to Canada's ability to compete in world markets"⟩
-]
 
 /-- s. 15(b): for a notifiable investment in a prescribed cultural activity,
 the last day for a Governor in Council order for review and the Director's
@@ -106,8 +96,6 @@ structure Timeline where
   holidays : List Date := []
   deriving Repr
 
-def earlier (a b : Date) : Date := if a.le b then a else b
-
 /-- The last day for the Minister's notice under s. 21(2)–(8), with the
 provision: 30 days after the event or period end that the subsection names.
 `none` when there is no s. 25.2(1) notice and no s. 25.3(1) order. An agreed
@@ -122,7 +110,7 @@ def nsAdjusted (ns : NSEvents) (holidays : List Date := []) : Option (String × 
       | some r =>
         let gicEnd := r.addDays 20                                   -- Regs s. 6
         let first := match ns.gicMeasure with
-          | some g => earlier g gicEnd
+          | some g => g.earlier gicEnd
           | none => gicEnd
         some ("s. 21(5) or (8)", first.addDays 30)
       | none =>

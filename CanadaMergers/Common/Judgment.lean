@@ -10,8 +10,8 @@ an investment could be injurious to national security (ICA s. 25.2, 25.3),
 or whether an entity is "controlled in fact".
 
 This library does not decide those questions. It takes the decision-maker's
-(or your own) assessment as an explicit input, lists the statutory factors
-that bear on it, and then applies the rule-like consequences mechanically.
+(or your own) assessment as an explicit input and applies the rule-like
+consequences.
 -/
 
 namespace CanadaMergers
@@ -25,17 +25,5 @@ inductive Finding where
   /-- no assessment yet -/
   | undetermined
   deriving Repr, DecidableEq, BEq
-
-/-- A statutory factor that a decision-maker may or must consider. -/
-structure Factor where
-  cite : String
-  text : String
-  deriving Repr
-
-/-- Your note on one factor, for a worked assessment. -/
-structure FactorNote where
-  cite : String
-  note : String
-  deriving Repr
 
 end CanadaMergers

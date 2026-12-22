@@ -20,9 +20,6 @@ abbrev CAD := Nat
 /-- One million dollars. -/
 def million : CAD := 1000000
 
-/-- One billion dollars. -/
-def billion : CAD := 1000000000
-
 /-- A share or proportion, written as the fraction `num / den`
 (for example a voting interest of 3,500 votes out of 10,000). -/
 structure Share where
@@ -43,9 +40,6 @@ def valid (s : Share) : Bool := s.den != 0 && s.num ≤ s.den
 /-- `s` is more than `p` per cent. -/
 def gtPct (s : Share) (p : Nat) : Bool := s.valid && s.num * 100 > p * s.den
 
-/-- `s` is at least `p` per cent. -/
-def gePct (s : Share) (p : Nat) : Bool := s.valid && s.num * 100 ≥ p * s.den
-
 /-- `s` is more than the fraction `n / d`. -/
 def gtFrac (s : Share) (n d : Nat) : Bool := s.valid && s.num * d > n * s.den
 
@@ -54,9 +48,6 @@ def geFrac (s : Share) (n d : Nat) : Bool := s.valid && s.num * d ≥ n * s.den
 
 /-- `s` is a majority (more than one half). -/
 def isMajority (s : Share) : Bool := gtFrac s 1 2
-
-/-- `s` is exactly one half. -/
-def isHalf (s : Share) : Bool := s.valid && s.num * 2 == s.den
 
 end Share
 

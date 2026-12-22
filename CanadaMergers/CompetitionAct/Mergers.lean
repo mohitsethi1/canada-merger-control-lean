@@ -19,7 +19,7 @@ Judgment, taken as input:
 - whether there is a "merger" (s. 91: control over or significant interest in
   the whole or part of a business);
 - whether the merger prevents or lessens, or is likely to prevent or lessen,
-  competition substantially (s. 92(1)), with the s. 93 factors listed;
+  competition substantially (s. 92(1)), having regard to the s. 93 factors;
 - s. 95(1)(a) and (e).
 
 Note: s. 96 (the former efficiencies exception) is repealed (2023, c. 31,
@@ -102,26 +102,6 @@ def presumption (market : List Firm) (parties : List Nat) : PresumptionReport :=
     partiesShareBp := combined,
     triggered := significantIncrease pre post combined }
 
-/-! ## s. 93 — factors -/
-
-/-- s. 93: factors the Tribunal may have regard to in deciding whether a
-merger prevents or lessens competition substantially. -/
-def s93Factors : List Factor := [
-  ⟨"s. 93(a)", "extent to which foreign products or foreign competitors provide or are likely to provide effective competition"⟩,
-  ⟨"s. 93(b)", "whether the business, or a part of the business, of a party has failed or is likely to fail"⟩,
-  ⟨"s. 93(c)", "extent to which acceptable substitutes are or are likely to be available"⟩,
-  ⟨"s. 93(d)", "barriers to entry (tariff and non-tariff barriers to international trade, interprovincial barriers, regulatory control over entry) and any effect of the merger on them"⟩,
-  ⟨"s. 93(e)", "extent to which effective competition remains or would remain"⟩,
-  ⟨"s. 93(f)", "likelihood of removal of a vigorous and effective competitor"⟩,
-  ⟨"s. 93(g)", "nature and extent of change and innovation in a relevant market"⟩,
-  ⟨"s. 93(g.1)", "network effects within a market"⟩,
-  ⟨"s. 93(g.2)", "whether the merger would contribute to the entrenchment of the market position of leading incumbents"⟩,
-  ⟨"s. 93(g.3)", "effect on price or non-price competition, including quality, choice or consumer privacy"⟩,
-  ⟨"s. 93(g.4)", "the change in concentration or market share brought about or likely"⟩,
-  ⟨"s. 93(g.5)", "likelihood of express or tacit coordination between competitors"⟩,
-  ⟨"s. 93(h)", "any other factor relevant to competition in an affected market"⟩
-]
-
 /-! ## s. 92(1)–(2) — substantial lessening or prevention -/
 
 structure SLPCInput where
@@ -133,7 +113,6 @@ structure SLPCInput where
   /-- the assessment on the s. 93 factors where the presumption does not
   apply -/
   assessment : Finding := .undetermined
-  notes : List FactorNote := []
   deriving Repr
 
 /-- s. 92(2): where a significant increase is found, the Tribunal "shall also

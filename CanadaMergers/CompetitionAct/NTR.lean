@@ -19,14 +19,6 @@ open CanadaMergers
 
 /-! ## Reference date, s. 2 -/
 
-/-- Which kind of proposed transaction, for the reference-date rule. -/
-inductive TxForm where
-  /-- Competition Act s. 110(4) -/
-  | amalgamation
-  /-- Competition Act s. 110(2), (3), (5) or (6) -/
-  | other
-  deriving Repr, DecidableEq
-
 /-- s. 2 "reference date":
 (a) if the Commissioner is notified under s. 114 of the Act, the date the
 Commissioner receives the notification;
@@ -36,7 +28,7 @@ articles of amalgamation are filed, and (ii) for any other transaction, the
 the subject-matter of the transaction is to be transferred.
 
 `keyDate` is the filing date (amalgamation) or the transfer date (other). -/
-def referenceDate (notificationReceived : Option Date) (_form : TxForm) (keyDate : Date) : Date :=
+def referenceDate (notificationReceived : Option Date) (keyDate : Date) : Date :=
   match notificationReceived with
   | some d => d
   | none => keyDate.subDays 30
@@ -106,16 +98,6 @@ structure RevenueFigures where
 expenses, less affiliate duplication. -/
 def RevenueFigures.value (r : RevenueFigures) : CAD :=
   r.goods + r.services + r.laterAdditions - r.affiliateDuplication - r.laterReductions
-
-/-! ## Aggregation for the parties, ss. 8, 9, 9.1, 9.2 -/
-
-/-- ss. 8(1), 9(1), 9.1(1), 9.2(1): sum the figures of each party (or
-amalgamating corporation) and each affiliate. -/
-def sumCAD (xs : List CAD) : CAD := xs.foldl (· + ·) 0
-
-def aggregateAssets (xs : List AssetFigures) : CAD := sumCAD (xs.map AssetFigures.value)
-
-def aggregateRevenues (xs : List RevenueFigures) : CAD := sumCAD (xs.map RevenueFigures.value)
 
 /-! ## Exemption for asset securitization, s. 15 -/
 

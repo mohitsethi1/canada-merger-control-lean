@@ -139,7 +139,6 @@ example : noticeStillEffective ⟨2026, 4, 14⟩ ⟨2027, 2, 16⟩ (some ⟨2026
 
 example : (⟨5, 0⟩ : Share).gtPct 20 = false := by decide +kernel
 example : (⟨150, 100⟩ : Share).gtPct 50 = false := by decide +kernel
-example : (⟨50, 100⟩ : Share).isHalf = true := by decide +kernel
 
 end Tests.EdgeCases
 

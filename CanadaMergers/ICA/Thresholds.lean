@@ -51,8 +51,4 @@ def annualAmounts : Nat → Option AnnualAmounts
   | 2026 => some { wto := 1452 * million, wtoSOE := 578 * million, tradeAgreement := 2179 * million }
   | _ => none
 
-/-- s. 40(2)(d): penalty for contravention, not more than $10,000 for each
-day of the contravention. (Kept as a named amount; see also s. 40(2.1).) -/
-def dailyPenaltyCap : CAD := 10000
-
 end CanadaMergers.ICA

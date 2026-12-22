@@ -52,8 +52,10 @@ def addDays (x : Date) (n : Nat) : Date := ofDays (x.toDays + n)
 
 def subDays (x : Date) (n : Nat) : Date := ofDays (x.toDays - n)
 
+def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+
 def daysInMonth (y m : Nat) : Nat :=
-  if m == 2 then (if y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) then 29 else 28)
+  if m == 2 then (if isLeap y then 29 else 28)
   else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
 
 /-- The same day `n` months earlier or, if that month has no such day, its last
@@ -74,7 +76,8 @@ def isSunday (x : Date) : Bool := x.weekday == 0
 def le (a b : Date) : Bool := a.toDays ≤ b.toDays
 def lt (a b : Date) : Bool := a.toDays < b.toDays
 
-def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+def earlier (a b : Date) : Date := if a.le b then a else b
+
 
 /-- The same calendar day `n` years later. A 29 February start moves to
 28 February in a non-leap year: a year is twelve consecutive months
@@ -83,9 +86,6 @@ number the period ends on its last day (s. 28(c)). -/
 def addYears (x : Date) (n : Nat) : Date :=
   let y := x.y + n
   if x.m == 2 && x.d == 29 && !isLeap y then ⟨y, 2, 28⟩ else ⟨y, x.m, x.d⟩
-
-/-- Number of days from `a` to `b` (0 if `b` is before `a`). -/
-def daysBetween (a b : Date) : Nat := b.toDays - a.toDays
 
 /-- The first day on or after `x` that is not a Sunday or a listed holiday
 (`fuel` bounds the search). -/

@@ -1,5 +1,6 @@
 name = "CanadaMergers"
-defaultTargets = ["CanadaMergers", "Tests", "Checks"]
+version = "0.1.0"
+defaultTargets = ["CanadaMergers", "Tests", "Example"]
 
 [[lean_lib]]
 name = "CanadaMergers"
@@ -8,5 +9,4 @@ name = "CanadaMergers"
 name = "Tests"
 
 [[lean_lib]]
-name = "Checks"
-globs = ["Checks.+"]
+name = "Example"

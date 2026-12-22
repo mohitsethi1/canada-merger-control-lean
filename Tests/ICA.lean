@@ -155,8 +155,6 @@ example : mannerOf { acquiredEntityIsCorporation := false, acquiresAnyCorporatio
 -- A partnership that controls a Canadian operating corporation: (d)(i).
 example : mannerOf { acquiredEntityIsCorporation := false, acquiredEntityCarriesOnBusiness := false } = some .dI := by decide +kernel
 -- A determination under s. 28(6.1) displaces s. 28(3), in the citation too.
-example : acquiresControlCite .corporation (Share.pct 25) (some true) = "s. 28(4) to (5), (6.1), (6.2): determined or declared to be an acquisition of control" := by decide +kernel
-example : acquiresControlCite .corporation (Share.pct 25) = "s. 28(3)(d): deemed not an acquisition of control" := by decide +kernel
 
 /-! ## Canadian status (s. 26) -/
 
@@ -242,7 +240,6 @@ example : decision { timeline := { certified := ⟨2026, 9, 27⟩ }, asOf := ⟨
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 4, 16⟩ } = .pending := by decide +kernel
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 6, 1⟩, s23Notice := some ⟨2026, 4, 10⟩, s23Result := some false } = .notSatisfied := by decide +kernel
 example : deemedCompleteAfter ⟨2026, 3, 2⟩ = ⟨2026, 3, 17⟩ := by decide +kernel
-example : s20Factors.length = 6 := by decide +kernel
 
 /-! ## National security (Part IV.1 and SOR/2009-271) -/
 
@@ -261,5 +258,39 @@ example : actionDeadline ⟨2026, 5, 25⟩ = ⟨2026, 7, 9⟩ := by decide +kern
 example : gicOrderDeadline ⟨2026, 7, 9⟩ = ⟨2026, 7, 29⟩ := by decide +kernel
 example : mayImplement .noticeSent = false := by decide +kernel
 example : mayImplement .clearedAfterReview = true := by decide +kernel
+
+/-! ## Rules tested on their own -/
+
+-- s. 3 "Canadian".
+example : isCanadian .citizen = .met := by decide
+example : isCanadian (.entity .met false) = .met := by decide
+example : isCanadian (.entity .met true) = .notMet := by decide
+example : isCanadian (.entity .undetermined false) = .undetermined := by decide
+example : isCanadian .other = .notMet := by decide
+-- s. 14.1(7)(b): a Canadian and a WTO investor own all the shares equally.
+def halves : EntityFacts :=
+  { kind := .corporation, totalVotes := 100,
+    holders := [{ votes := 50, inClass := true }, { votes := 50, inClass := false }] }
+example : investorControlled halves true = .met := by decide +kernel
+example : investorControlled halves = .notMet := by decide +kernel
+-- s. 28(2)(b): a majority, or one-third or more with control in fact.
+example : controlsDirectly .corporation (Share.pct 51) .notMet = .met := by decide
+example : controlsDirectly .corporation ⟨1, 3⟩ .met = .met := by decide
+example : controlsDirectly .corporation (Share.pct 33) .met = .notMet := by decide
+example : controlsDirectly .limitedPartnership (Share.pct 50) .met = .notMet := by decide
+-- s. 28(1)(c): "all or substantially all" still open.
+example : mannerUndetermined { assetDeal := true } = true := by decide
+example : mannerUndetermined { assetDeal := true, allOrSubstantiallyAll := .notMet } = false := by decide
+-- ss. 12, 15(b), 17(2)(b), 23(1).
+example : NetBenefit.notificationDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide
+example : NetBenefit.s15Deadline ⟨2026, 3, 2⟩ = ⟨2026, 4, 16⟩ := by decide
+example : NetBenefit.postClosingApplicationDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide
+example : NetBenefit.representationsDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide
+example : NetBenefit.representationsDeadline ⟨2026, 6, 1⟩ (some ⟨2026, 8, 3⟩) = ⟨2026, 8, 3⟩ := by decide
+-- NSR Regulations ss. 3, 5.1.
+example : NationalSecurity.noOrderNoticeWindow (.notified ⟨2026, 3, 2⟩) none =
+    some (⟨2026, 4, 16⟩, ⟨2026, 4, 21⟩) := by decide
+example : NationalSecurity.extendedActionDeadline ⟨2026, 3, 2⟩ = ⟨2026, 4, 16⟩ := by decide
+example : NationalSecurity.extendedActionDeadline ⟨2026, 3, 2⟩ (some ⟨2026, 5, 1⟩) = ⟨2026, 5, 1⟩ := by decide
 
 end Tests.ICA

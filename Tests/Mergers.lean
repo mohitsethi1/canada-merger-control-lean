@@ -106,7 +106,6 @@ example : orderAvailable { facts with substantialCompletion := some ⟨2026, 2, 
 example : orderAvailable { facts with arcIssuedOn := some ⟨2026, 2, 28⟩, substantialCompletion := some ⟨2027, 3, 1⟩, applicationDate := some ⟨2027, 6, 1⟩ } = .met := by decide +kernel
 
 -- The s. 93 factors are listed for reference (13 of them, including g.1–g.5).
-example : s93Factors.length = 13 := by decide
 
 -- ss. 100(3.1), 104(1.1): no completion while an interim application is pending.
 example : mayComplete false true = false := by decide
