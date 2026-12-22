@@ -102,8 +102,9 @@ structure Target where
   specific type of business activity related to Canada's cultural heritage or
   national identity. The Schedule IV activities are taken to be those in
   paragraphs (a) to (d) of "cultural business", so this flag alone brings in the
-  cultural business limits (CHOICES.md, item 19). Do not set either flag for a business whose sole activity is
-  printing or typesetting (paragraph (a) leaves it out). -/
+  cultural business limits (CHOICES.md, item 19). Do not set either flag for a
+  business whose sole activity is printing or typesetting (paragraph (a) leaves
+  it out). -/
   prescribedCulturalActivity : Bool := false
   /-- s. 14.1(6) "controlled by a WTO investor", immediately before
   implementation: a WTO investor has ultimate direct or indirect control in fact
