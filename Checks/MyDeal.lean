@@ -30,7 +30,9 @@ def competitionDeal : Deal :=
     tx := .shares { assetsInCanada := 120 * million, revenuesFromAssets := 60 * million }
       (operatingBusiness := true) (publiclyTraded := false) (Share.pct 0) (Share.pct 40),
     -- ss. 111–113: set any exemption that applies.          CHANGE
-    exemptions := {} }
+    exemptions := {},
+    -- s. 115: an earlier filing that may cover this acquisition.   CHANGE
+    prior := {} }
 
 -- s. 110(8): the amount is set for each year. This is the 2026 amount.  CHANGE
 open CanadaMergers.CompetitionAct.PartIX in
@@ -44,8 +46,12 @@ def icaCase : Case :=
     investor := { wto := true, tradeAgreement := true, soe := false },
     -- s. 28(1): how control is acquired (.a .b .c .dI .dII).  CHANGE
     investment := .acquireControl .a,
-    -- s. 14.1(6): cultural business; Schedule IV activity.   CHANGE
-    target := { culturalBusiness := false },
+    -- s. 14.1(6): cultural business; s. 15(a): Schedule IV activity;
+    -- ss. 14.1(6), 14.11(6): who controls the business now.   CHANGE
+    target := { culturalBusiness := false, prescribedCulturalActivity := false,
+                controlledByWTOInvestor := false, controlledByTradeAgreementInvestor := false },
+    -- s. 10: set any exemption that applies.                 CHANGE
+    s10 := {}, s10_1_1 := false, s10_2 := false,
     -- Regulations s. 3.1 asset value; ss. 3.3–3.5 enterprise value.  CHANGE
     values := { assetValue := 400 * million, enterpriseValue := some (2500 * million) } }
 

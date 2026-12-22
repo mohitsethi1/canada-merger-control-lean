@@ -47,7 +47,9 @@ def assetValue (i : AssetValueInput) : CAD :=
 
 /-! ## s. 3.3 — publicly traded entity -/
 
-/-- One class of equity securities (s. 3.3(2)(a)). Prices are in cents. -/
+/-- One class of equity securities (s. 3.3(2)(a)). Prices are in whole cents. An
+average price rarely comes out to a whole cent, so if the result is close to a
+limit, work out the exact figure by hand. -/
 inductive EquityClass where
   /-- s. 3.3(2)(a)(i): listed; average daily number outstanding during the
   trading period × average daily closing price on the principal market during
@@ -99,19 +101,25 @@ structure PrivateInput where
   /-- s. 3.4(2)(a), (2)(b)(i): consideration payable by the non-Canadian, per the
   transaction documents -/
   investorConsideration : CAD
-  /-- s. 3.4(2)(b)(ii): consideration payable by other investors -/
+  /-- s. 3.4(2)(b)(ii): consideration payable by other investors. If
+  `acquiringAll` is false, fill in this, `remainderFairMarketValue`, or both, as
+  the facts require. Each is taken as $0 if left out, so the enterprise value
+  comes out too low and a reviewable investment can come back as notifiable. -/
   otherInvestorsConsideration : CAD := 0
   /-- s. 3.4(2)(b)(iii): fair market value of the voting interests not being
-  acquired -/
+  acquired by the non-Canadian or by the other investors. Taken as $0 if left
+  out; see `otherInvestorsConsideration`. -/
   remainderFairMarketValue : CAD := 0
   /-- s. 3.4(3)(b): fair market value of consideration not yet quantified -/
   unquantifiedFairMarketValue : CAD := 0
   /-- s. 3.4(4): not at arm's length, or no or nominal consideration: fair
   market value of the Canadian business instead -/
   nonArmsLengthFairMarketValue : Option CAD := none
-  /-- s. 3.4(5) -/
+  /-- s. 3.4(5): total liabilities other than operating liabilities, from the most
+  recent quarterly financial statements released before filing (or before
+  implementation, where no filing precedes it) -/
   nonOperatingLiabilities : CAD
-  /-- s. 3.4(6) -/
+  /-- s. 3.4(6): cash and cash equivalents from the same statements -/
   cash : CAD
   deriving Repr
 

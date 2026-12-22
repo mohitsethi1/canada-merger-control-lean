@@ -1,6 +1,6 @@
 # Annual figures (ICA review thresholds, Competition Act Part IX threshold, filing fee)
 
-Compiled 2026-12-10 (2022 and 2023 Competition Act releases added 2026-12-22) from Government of Canada pages (gazette.gc.ca, ised-isde.canada.ca, canada.ca, competition-bureau.canada.ca). Each figure gives the source URL and the publication, with the quoted sentence or, for 2022 to 2024, the title of the release. This is not an official version of those publications.
+Compiled 2026-12-10 (2022 and 2023 Competition Act releases, the proposed 2027 filing fee and one link in section 4 added 2026-12-22) from Government of Canada pages (gazette.gc.ca, ised-isde.canada.ca, canada.ca, competition-bureau.canada.ca). Each figure gives the source URL and the publication, with the quoted sentence or, for 2022 to 2024, the title of the release. The proposed 2027 filing fee is summarized, not quoted. This is not an official version of those publications.
 
 ---
 

@@ -62,11 +62,26 @@ example : isOutcome (check { cultural (6 * million) with s10_1_1 := true } y2026
 example : isOutcome (check { usDirect (2500 * million) with s10_2 := true } y2026) .exempt = true := by decide +kernel
 example : (check { usDirect (2500 * million) with s10_2 := true } y2026).preClosingBar = false := by decide +kernel
 example : (check { usDirect (2500 * million) with s10_2 := true } y2026).partIV1Applies = false := by decide +kernel
+-- A Schedule IV activity is also a cultural business (s. 14.1(6)(a)–(d)), so that
+-- flag alone brings in the $5M limit (ss. 14(3), 14.1(5), 14.11(5)).
+def scheduleIVOnly : Case := { investor := { wto := true, tradeAgreement := true }, investment := .acquireControl .a, target := { prescribedCulturalActivity := true }, values := { assetValue := 400 * million, enterpriseValue := some (1000 * million) } }
+example : isOutcome (check scheduleIVOnly y2026) .reviewable = true := by decide +kernel
+example : (check scheduleIVOnly y2026).preClosingBar = true := by decide +kernel
 -- A year with no amounts: Part IV.1 still does not apply to a Crown business
 -- (s. 10(2)(c)) or to a Canadian investor (s. 25.1).
 example : (checkForYear { usDirect (1000 * million) with s10 := { f_crown := true } } 2027).partIV1Applies = false := by decide +kernel
 example : (checkForYear { usDirect (1000 * million) with investor := { canadian := true } } 2027).partIV1Applies = false := by decide +kernel
 example : (checkForYear (usDirect (1000 * million)) 2027).partIV1Applies = true := by decide +kernel
+-- A year with no amounts still gets an answer where no annual amount is used.
+example : isOutcome (checkForYear { usDirect (1000 * million) with investor := { canadian := true } } 2027) .notApplicable = true := by decide +kernel
+example : isOutcome (checkForYear (cultural (6 * million)) 2027) .reviewable = true := by decide +kernel
+example : isOutcome (checkForYear (cultural (4 * million)) 2027) .notifiable = true := by decide +kernel
+-- A non-WTO buyer: s. 14(3) applies, unless the business is now controlled by a
+-- WTO investor, when s. 14.1(1) applies.
+def nonWTOBuyer (fromWTO : Bool) : Case :=
+  { investor := {}, investment := .acquireControl .a, target := { controlledByWTOInvestor := fromWTO }, values := { assetValue := 400 * million, enterpriseValue := some (500 * million) } }
+example : isOutcome (check (nonWTOBuyer false) y2026) .reviewable = true := by decide +kernel
+example : isOutcome (check (nonWTOBuyer true) y2026) .notifiable = true := by decide +kernel
 
 /-- Indirect acquisition (s. 28(1)(d)(ii)) by a WTO investor: not reviewable
 (s. 14.1(4)); notifiable. -/
@@ -130,6 +145,8 @@ example : mannerOf { acquiredEntityCarriesOnBusiness := false } = some .dI := by
 -- A corporation incorporated outside Canada that controls the operating
 -- company: (d)(ii), even if the foreign-parent flag is not set.
 example : mannerOf { acquiredEntityCarriesOnBusiness := false, acquiredEntityIncorporatedInCanada := false } = some .dII := by decide +kernel
+-- The foreign-parent flag alone is enough for (d)(ii).
+example : mannerOf { acquiresForeignParentCorporation := true } = some .dII := by decide +kernel
 -- A partnership that carries on the business itself: (b)(i).
 example : mannerOf { acquiredEntityIsCorporation := false } = some .b := by decide +kernel
 -- The same, where control of a corporation is also acquired: not (b), and not
@@ -195,6 +212,23 @@ example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { notice := s
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 4, 17⟩ } = .deemedSatisfied := by decide +kernel
 -- A s. 22 notice sent after the 45 days does not prevent that.
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩, s22Notice := some ⟨2026, 5, 1⟩ }, asOf := ⟨2026, 5, 15⟩ } = .deemedSatisfied := by decide +kernel
+-- Certified June 8, 2026: the 45 days end on Thursday July 23. A satisfaction
+-- notice counts if sent by then. One sent on July 24 comes after deemed approval.
+def june8 : Timeline := { certified := ⟨2026, 6, 8⟩ }
+example : decision { timeline := june8, asOf := ⟨2026, 8, 3⟩, satisfiedNotice := some ⟨2026, 7, 23⟩ } = .satisfied := by decide +kernel
+example : decision { timeline := june8, asOf := ⟨2026, 8, 3⟩, satisfiedNotice := some ⟨2026, 7, 24⟩ } = .deemedSatisfied := by decide +kernel
+-- Asked as at a day before the notice was sent, the review is still open.
+example : decision { timeline := june8, asOf := ⟨2026, 7, 10⟩, satisfiedNotice := some ⟨2026, 7, 22⟩ } = .pending := by decide +kernel
+example : decision { timeline := june8, asOf := ⟨2026, 7, 10⟩, s23Notice := some ⟨2026, 7, 22⟩, s23Result := some false } = .pending := by decide +kernel
+-- Interpretation Act s. 26: certified September 10, 2026, day 45 is Sunday
+-- October 25. The Minister can still send the notice on Monday October 26.
+example : decision { timeline := { certified := ⟨2026, 9, 10⟩ }, asOf := ⟨2026, 10, 26⟩ } = .pending := by decide +kernel
+example : decision { timeline := { certified := ⟨2026, 9, 10⟩ }, asOf := ⟨2026, 10, 26⟩, satisfiedNotice := some ⟨2026, 10, 26⟩ } = .satisfied := by decide +kernel
+example : decision { timeline := { certified := ⟨2026, 9, 10⟩ }, asOf := ⟨2026, 10, 27⟩ } = .deemedSatisfied := by decide +kernel
+-- Day 45 on a listed holiday: certified September 27, 2026, day 45 is Wednesday
+-- November 11 (Remembrance Day).
+example : decision { timeline := { certified := ⟨2026, 9, 27⟩, holidays := [⟨2026, 11, 11⟩] }, asOf := ⟨2026, 11, 12⟩ } = .pending := by decide +kernel
+example : decision { timeline := { certified := ⟨2026, 9, 27⟩ }, asOf := ⟨2026, 11, 12⟩ } = .deemedSatisfied := by decide +kernel
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 4, 16⟩ } = .pending := by decide +kernel
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 6, 1⟩, s23Notice := some ⟨2026, 4, 10⟩, s23Result := some false } = .notSatisfied := by decide +kernel
 example : deemedCompleteAfter ⟨2026, 3, 2⟩ = ⟨2026, 3, 17⟩ := by decide +kernel

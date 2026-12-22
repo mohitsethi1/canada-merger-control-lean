@@ -76,7 +76,9 @@ def staticPostShares (market : List Firm) (parties : List Nat) : List Nat :=
 
 /-- s. 92(3): (a) the concentration index increases by more than 100, and
 (b) either (i) the index is more than 1,800 or (ii) the parties' market share
-is more than 30%. Inputs are shares in hundredths of a percentage point. -/
+is more than 30%. Inputs are shares in hundredths of a percentage point.
+These are the values in the Act. Regulations may prescribe different ones
+(s. 92(5)), so check for any. -/
 def significantIncrease (preShares postShares : List Nat) (partiesPostShareBp : Nat) : Bool :=
   let pre := concentrationIndexX10000 preShares
   let post := concentrationIndexX10000 postShares
@@ -203,8 +205,8 @@ def s95Applies (f : S95Facts) : Finding :=
 completion, for a merger that was the subject of an ARC request or a s. 114
 notification; (b) otherwise, more than three years after. Returns the last
 day of that period as a plain calendar count. If that day is a Sunday or other
-holiday, Interpretation Act s. 26 may allow the application on the next day
-that is not a holiday. That is not applied here. -/
+holiday, Interpretation Act s. 26 allows the application on the next day that is
+not one; `orderAvailable` applies that. -/
 def limitationDeadline (substantialCompletion : Date) (arcRequestedOrNotified : Bool) : Date :=
   substantialCompletion.addYears (if arcRequestedOrNotified then 1 else 3)
 
@@ -262,34 +264,51 @@ structure Section92Facts where
   under s. 114. An ARC date in `arcIssuedOn` counts as a request. -/
   arcRequestedOrNotified : Bool := false
   arcIssuedOn : Option Date := none
+  /-- s. 103: true if the application would not rest solely on information that is
+  the same, or substantially the same, as the information the ARC was based on.
+  False assumes that it would, so the ARC can bar the application. -/
   arcNewInformation : Bool := false
   /-- s. 97: day of the s. 92 application. If the merger is completed and this is
   left out, the limitation period cannot be checked, so the answer is never
   `.met`. -/
   applicationDate : Option Date := none
+  /-- Holidays under Interpretation Act s. 35(1) other than Sundays, for s. 26: an
+  application due on a holiday may be made on the next day that is not one. -/
+  holidays : List Date := []
   deriving Repr
 
 /-- Whether the Tribunal may make an order under s. 92, given the inputs.
 `.met` means an order is available; it remains a remedy in the Tribunal's
 discretion ("the Tribunal may"). `.undetermined` means something it turns on
-is still open: the merger or competition findings, s. 95(1)(a) or (e), or the
-application date for a completed merger (s. 97). -/
+is still open: the merger or competition findings, s. 95(1)(a) or (e), the
+application date for a completed merger (s. 97), or, for a merger with an ARC
+that is not completed yet, whether it will be completed within one year after
+the certificate (s. 103). -/
 def orderAvailable (f : Section92Facts) : Finding :=
   -- A certificate that was issued was requested, so s. 97(a) applies.
   let oneYearLimit := f.arcRequestedOrNotified || f.arcIssuedOn.isSome
   let timeBarred := match f.substantialCompletion, f.applicationDate with
-    | some c, some a => !(a.le (limitationDeadline c oneYearLimit))
+    | some c, some a => !(a.le ((limitationDeadline c oneYearLimit).lastDayS26 f.holidays))
     | _, _ => false
   -- Completed, but no application date given: s. 97 cannot be checked.
   let timeUnknown := f.substantialCompletion.isSome && f.applicationDate.isNone
   let arcBar := match f.arcIssuedOn, f.substantialCompletion with
     | some arc, some c => arcProtects arc c f.arcNewInformation
     | _, _ => false
+  -- s. 103: a certificate, the same information, and a merger not completed yet.
+  -- Completion within one year after the certificate would bar the application, so
+  -- the point is open unless the application comes after that year.
+  let arcOpen := match f.arcIssuedOn, f.substantialCompletion with
+    | some arc, none => !f.arcNewInformation &&
+        (match f.applicationDate with
+          | some a => a.le (arc.addYears 1)
+          | none => true)
+    | _, _ => false
   let s95 := s95Applies f.s95
   if s94Applies f.s94 || f.s98Bar || timeBarred || arcBar then .notMet
   else if s95 == .met then .notMet
   else match isMerger f.merger, slpc f.slpcInput with
-    | .met, .met => if s95 == .undetermined || timeUnknown then .undetermined else .met
+    | .met, .met => if s95 == .undetermined || timeUnknown || arcOpen then .undetermined else .met
     | .notMet, _ => .notMet
     | _, .notMet => .notMet
     | _, _ => .undetermined

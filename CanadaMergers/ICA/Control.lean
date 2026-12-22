@@ -47,14 +47,18 @@ structure AcquisitionFacts where
   /-- s. 28(1)(c): the assets are "all or substantially all" of those used in
   the Canadian business (a judgment) -/
   allOrSubstantiallyAll : Finding := .undetermined
-  /-- the entity whose voting interests are acquired carries on the Canadian
-  business itself (rather than controlling another entity that does) -/
-  acquiredEntityCarriesOnBusiness : Bool := true
-  acquiredEntityIsCorporation : Bool := true
-  acquiredEntityIncorporatedInCanada : Bool := true
   /-- control of a corporation incorporated outside Canada that controls the
-  entity in Canada is acquired -/
+  entity in Canada is acquired (s. 28(1)(d)(ii)) -/
   acquiresForeignParentCorporation : Bool := false
+  /-- the entity whose voting interests are acquired carries on the Canadian
+  business itself (rather than controlling another entity that does). By default
+  this is false if a foreign parent corporation is acquired, and true otherwise.
+  If you set both to true for a corporation incorporated in Canada, `mannerOf`
+  returns (a). -/
+  acquiredEntityCarriesOnBusiness : Bool := !acquiresForeignParentCorporation
+  acquiredEntityIsCorporation : Bool := true
+  /-- matters only if the acquired entity is a corporation -/
+  acquiredEntityIncorporatedInCanada : Bool := true
   /-- s. 28(1)(b): control of some corporation is acquired. By default this is
   true if the acquired entity is a corporation, if it controls another entity
   that carries on the business (assumed to be a corporation), or if a foreign

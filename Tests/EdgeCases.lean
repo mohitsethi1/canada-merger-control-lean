@@ -61,6 +61,11 @@ example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { 
 example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { assetSecuritization := true } }).notifiable = false := by decide +kernel
 example : (check cfg { parties := big, tx := .combination t120 true, exemptions := { assetSecuritization := true } }).notifiable = true := by decide +kernel
 example : (check cfg { parties := big, tx := .amalgamation t120 true [{ assetsInCanada := 94 * million, revenues := 0 }, { assetsInCanada := 450 * million, revenues := 0 }], exemptions := { assetSecuritization := true } }).notifiable = true := by decide +kernel
+-- NTR s. 15 speaks of acquiring "assets", so it is not applied to voting shares,
+-- to an interest in a combination, or to a mixed deal.
+example : (check cfg { parties := big, tx := .shares t120 true false (Share.pct 0) (Share.pct 40), exemptions := { assetSecuritization := true } }).notifiable = true := by decide +kernel
+example : (check cfg { farmIn with exemptions := { assetSecuritization := true } }).notifiable = true := by decide +kernel
+example : (check cfg { parties := big, tx := .assetsAndShares t120 t120 true false (Share.pct 0) (Share.pct 40), exemptions := { assetSecuritization := true } }).notifiable = true := by decide +kernel
 -- s. 113(a): a majority holder buying more is exempt, because all the parties
 -- are already affiliates.
 example : (check cfg { topUp with exemptions := { allPartiesAffiliates := true } }).notifiable = false := by decide +kernel
@@ -84,6 +89,10 @@ example : (check cfg mixed).notifiable = true := by decide +kernel
 example : (check cfg mixed).s115Relief.isNone = true := by decide +kernel
 -- The same relief does apply to a plain share deal.
 example : (check cfg { parties := big, tx := .shares t120 true false (Share.pct 0) (Share.pct 40), prior := { sameLimitWithinThreeYears := true } }).notifiable = false := by decide +kernel
+-- s. 115(2), (3): the relief is for an acquisition that passes the 50% limit, not
+-- one that passes the 20% limit.
+example : (check cfg { parties := big, tx := .shares t120 true true (Share.pct 10) (Share.pct 30), prior := { furtherAcquisitionNoticed := true, carriedOutAsDescribed := true, additionalNoticeDaysBefore := some 12, completedWithinOneYear := true } }).notifiable = true := by decide +kernel
+example : (check cfg { parties := big, tx := .shares t120 true true (Share.pct 30) (Share.pct 55), prior := { furtherAcquisitionNoticed := true, carriedOutAsDescribed := true, additionalNoticeDaysBefore := some 12, completedWithinOneYear := true } }).notifiable = false := by decide +kernel
 
 /-! ## Amalgamations (s. 110(4.1)): two groups must each exceed $93M -/
 
@@ -123,6 +132,8 @@ example : noticeStillEffective (noticeAndInfoGiven := ⟨2026, 6, 22⟩) ⟨2027
 -- Monday, but not to the Tuesday.
 example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2028, 1, 17⟩ (some ⟨2028, 1, 15⟩) = true := by decide +kernel
 example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2028, 1, 18⟩ (some ⟨2028, 1, 15⟩) = false := by decide +kernel
+-- The Commissioner can lengthen the year, not shorten it.
+example : noticeStillEffective ⟨2026, 4, 14⟩ ⟨2027, 2, 16⟩ (some ⟨2026, 9, 30⟩) = true := by decide +kernel
 
 /-! ## Malformed shares fail every test -/
 
@@ -220,5 +231,16 @@ example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { order := so
 example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { order := some ⟨2026, 4, 10⟩ } }).2 = ⟨2026, 6, 24⟩ := by decide +kernel
 -- s. 22(3): the same test against the 30 days after a s. 22 notice (May 10).
 example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, s22Notice := some ⟨2026, 4, 10⟩, ns := { order := some ⟨2026, 5, 20⟩ } }).2 = ⟨2026, 5, 10⟩ := by decide +kernel
+-- s. 25.3(7): an extension notice sent after the 45 days that follow the order
+-- (May 25), or an agreed period without a notice, extends nothing.
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { order := some ⟨2026, 4, 10⟩, extensionNotice := some ⟨2026, 7, 1⟩ } }).2 = ⟨2026, 6, 24⟩ := by decide +kernel
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { order := some ⟨2026, 4, 10⟩, extensionAgreedEnd := some ⟨2026, 9, 1⟩ } }).2 = ⟨2026, 6, 24⟩ := by decide +kernel
+-- Sent in time on May 20: 45 days to July 4, then 30 more to August 3.
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { order := some ⟨2026, 4, 10⟩, extensionNotice := some ⟨2026, 5, 20⟩ } }).2 = ⟨2026, 8, 3⟩ := by decide +kernel
+-- A period agreed under s. 22(1) that runs past the s. 21(2) date (here June 28)
+-- is not cut short by the national security notice.
+def agreedLong : Timeline := { agreed with s22AgreedEnd := some ⟨2026, 9, 30⟩, ns := { notice := some ⟨2026, 4, 14⟩ } }
+example : (decisionDeadline agreedLong).2 = ⟨2026, 9, 30⟩ := by decide +kernel
+example : decision { timeline := agreedLong, asOf := ⟨2026, 7, 1⟩ } = .pending := by decide +kernel
 
 end Tests.EdgeCasesICA

@@ -93,19 +93,32 @@ inductive Investment where
   deriving Repr
 
 structure Target where
-  /-- s. 14.1(6) "cultural business" (paragraphs (a)–(e)) -/
+  /-- s. 14.1(6) "cultural business" (paragraphs (a)–(e)). For an activity in
+  paragraphs (a) to (d) (books, magazines, periodicals, newspapers, film, video,
+  music), set `prescribedCulturalActivity` too, because s. 15 can then apply
+  below the limit. Paragraph (e) (broadcasting) is not in Schedule IV. -/
   culturalBusiness : Bool := false
   /-- s. 15(a) and Investment Canada Regulations, Schedule IV: a prescribed
   specific type of business activity related to Canada's cultural heritage or
-  national identity -/
+  national identity. The Schedule IV activities are also those in paragraphs (a)
+  to (d) of "cultural business", so this flag alone brings in the cultural
+  business limits. Do not set either flag for a business whose sole activity is
+  printing or typesetting (paragraph (a) leaves it out). -/
   prescribedCulturalActivity : Bool := false
   /-- s. 14.1(6) "controlled by a WTO investor", immediately before
-  implementation -/
+  implementation: a WTO investor has ultimate direct or indirect control in fact
+  through voting interests, or owns all or substantially all of the assets used in
+  the business. The s. 28(2) control rules are not the test. -/
   controlledByWTOInvestor : Bool := false
   /-- s. 14.11(6) "controlled by a trade agreement investor", immediately before
-  implementation -/
+  implementation: the same test for a trade agreement investor. If the controller
+  is both kinds of investor, set both flags. -/
   controlledByTradeAgreementInvestor : Bool := false
   deriving Repr
+
+/-- A cultural business for the review limits (ss. 14.1(5), 14.11(5)). -/
+def Target.isCultural (t : Target) : Bool :=
+  t.culturalBusiness || t.prescribedCulturalActivity
 
 structure Values where
   /-- Regulations s. 3.1: asset value (for s. 14(3) and s. 14.1(1.1)). For an
@@ -116,7 +129,8 @@ structure Values where
   enterpriseValue : Option CAD := none
   /-- s. 14(2), for s. 28(1)(d)(ii): value of the assets of the entity carrying
   on the Canadian business and all other entities in Canada whose control is
-  acquired -/
+  acquired. If it is left out, `assetValue` stands in for it in the s. 14(3)(b)
+  and (4) limits, which is too low if that covers only one of the entities. -/
   canadianAssets : Option CAD := none
   /-- s. 14(2): value of the assets of all entities whose control is acquired in
   the transaction -/
@@ -198,7 +212,7 @@ inductive Limit where
   deriving Repr
 
 def applicableLimit (inv : InvestorProfile) (t : Target) (para : String) (amounts : AnnualAmounts) : Limit :=
-  if t.culturalBusiness then
+  if t.isCultural then
     -- ss. 14.1(5), 14.11(5): those sections do not apply to a cultural business
     if para == "d" then .assetValue "s. 14(4) (cultural business: ss. 14.1(5), 14.11(5))" indirectLimit
     else .assetValue "s. 14(3) (cultural business: ss. 14.1(5), 14.11(5))" directLimit
@@ -260,7 +274,7 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
     else
     -- s. 14.1(4) applies "despite paragraphs 14(1)(c) and (d)", so the s. 14(2)
     -- split is not needed for an indirect acquisition by or from a WTO investor.
-    let wtoIndirect := m == .dII && !c.target.culturalBusiness &&
+    let wtoIndirect := m == .dII && !c.target.isCultural &&
       (c.investor.wto || c.target.controlledByWTOInvestor)
     let para? := if wtoIndirect then some "d" else s14Paragraph m c.values
     match para? with
@@ -291,13 +305,22 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
           if ev ≥ amt then reviewable cite amt
           else notify (warn ++ [⟨cite, s!"enterprise value below {amt}"⟩])
 
-/-- Convenience: check against the confirmed amounts for a year. -/
+/-- Convenience: check against the confirmed amounts for a year. For a year with
+none, it asks for the annual amounts only where one of them sets the limit. -/
 def checkForYear (c : Case) (year : Nat) : Result :=
   match annualAmounts year with
   | some a => check c a
   | none =>
-    -- Whether Part IV.1 applies does not depend on the annual amounts.
-    { outcome := .needsInput s!"annual amounts for {year} (not included in this library)",
-      partIV1Applies := (check c { wto := 0, wtoSOE := 0, tradeAgreement := 0 }).partIV1Applies }
+    -- With the annual amounts at $0, a threshold of $0 means that an annual amount
+    -- sets the limit (the limits in s. 14(3) and (4) are $5M and $50M). Any other
+    -- result does not depend on the annual amounts.
+    let r := check c { wto := 0, wtoSOE := 0, tradeAgreement := 0 }
+    let usesAnnualAmount := match r.threshold with
+      | some (_, amt) => amt == 0
+      | none => false
+    if usesAnnualAmount then
+      { outcome := .needsInput s!"annual amounts for {year} (not included in this library)",
+        partIV1Applies := r.partIV1Applies }
+    else r
 
 end CanadaMergers.ICA

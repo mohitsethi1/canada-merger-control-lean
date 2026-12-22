@@ -11,6 +11,10 @@ the 15 days in s. 18(3), and the deadlines in ss. 21–23, including the
 extensions in s. 21(2)–(8) when a national security notice or order
 intervenes, and the deemed approval in s. 21(9) and s. 22(4).
 
+The functions that return a deadline give a plain calendar count. If that day is
+a Sunday or other holiday, Interpretation Act s. 26 lets the thing be done on the
+next day that is not one: see `Date.lastDayS26`. `decision` applies it.
+
 Judgment, taken as input: whether the Minister is satisfied that the
 investment is likely to be of net benefit to Canada (s. 21(1)), with the
 s. 20 factors listed.
@@ -57,17 +61,23 @@ the 30-day period or any further period agreed under s. 22(1) (s. 22(3));
 that time, a s. 25.3(1) order counts only if made before the end of the same
 period (s. 21(6)–(8)). It does not check that a notice or order was also within
 its own prescribed period (Regulations ss. 2 and 4); see
-`NationalSecurity.noticeDeadline` and `NationalSecurity.orderDeadline`. -/
+`NationalSecurity.noticeDeadline` and `NationalSecurity.orderDeadline`. Nor does
+it check that a s. 25.3(6) notice or a referral was within the s. 25.3(6) or (7)
+period (Regulations ss. 5 and 5.1). -/
 structure NSEvents where
   /-- s. 25.2(1) notice sent -/
   notice : Option Date := none
   /-- s. 25.3(1) order made -/
   order : Option Date := none
   /-- s. 25.3(7) extension notice sent (for the s. 25.3(7) prescribed period,
-  Regulations s. 5.1), and any agreed further period -/
+  Regulations s. 5.1). It must be sent within 45 days after the order
+  (Regulations s. 5); `nsAdjusted` ignores one sent later. -/
   extensionNotice : Option Date := none
+  /-- s. 25.3(7): end of any further period agreed after that notice. Used only
+  with an `extensionNotice` sent in time. -/
   extensionAgreedEnd : Option Date := none
-  /-- s. 25.3(6)(b) or (c) notice sent -/
+  /-- s. 25.3(6)(b) or (c) notice sent. Leave out a s. 25.2(4) notice (no order
+  will be made): it does not change these dates. -/
   clearedNotice : Option Date := none
   /-- referral to the Governor in Council under s. 25.3(6)(a) or (7) -/
   referral : Option Date := none
@@ -89,6 +99,10 @@ structure Timeline where
   of those subsections applies. -/
   nsAgreedEnd : Option Date := none
   ns : NSEvents := {}
+  /-- Holidays under Interpretation Act s. 35(1) other than Sundays, for s. 26.
+  Used to test whether a s. 22(1) or s. 25.3(7) notice was sent in time, and in
+  `decision`. The date `decisionDeadline` returns is still a plain count. -/
+  holidays : List Date := []
   deriving Repr
 
 def earlier (a b : Date) : Date := if a.le b then a else b
@@ -97,7 +111,7 @@ def earlier (a b : Date) : Date := if a.le b then a else b
 provision: 30 days after the event or period end that the subsection names.
 `none` when there is no s. 25.2(1) notice and no s. 25.3(1) order. An agreed
 further period is handled in `decisionDeadline`. -/
-def nsAdjusted (ns : NSEvents) : Option (String × Date) :=
+def nsAdjusted (ns : NSEvents) (holidays : List Date := []) : Option (String × Date) :=
   match ns.order with
   | some o =>
     match ns.clearedNotice with
@@ -111,10 +125,14 @@ def nsAdjusted (ns : NSEvents) : Option (String × Date) :=
           | none => gicEnd
         some ("s. 21(5) or (8)", first.addDays 30)
       | none =>
-        let periodEnd := match ns.extensionAgreedEnd, ns.extensionNotice with
-          | some a, _ => a                                           -- s. 25.3(7) agreed
-          | none, some e => e.addDays 45                             -- Regs s. 5.1
-          | none, none => o.addDays 45                               -- Regs s. 5
+        -- s. 25.3(7): the extension notice must be sent within the s. 25.3(6)
+        -- period. A later one, or an agreed period without one, extends nothing.
+        let day45 := o.addDays 45                                    -- Regs s. 5
+        let extInTime := ns.extensionNotice.any (fun e => e.le (day45.lastDayS26 holidays))
+        let periodEnd := match (if extInTime then ns.extensionNotice else none), ns.extensionAgreedEnd with
+          | some _, some a => a                                      -- s. 25.3(7) agreed
+          | some e, none => e.addDays 45                             -- Regs s. 5.1
+          | none, _ => day45
         some ("s. 21(3) or (6)", periodEnd.addDays 30)
   | none =>
     match ns.notice with
@@ -130,7 +148,7 @@ def decisionDeadline (t : Timeline) : String × Date :=
   -- s. 22(1): the extension notice must be sent within the 45 days. A later one
   -- extends nothing (s. 21(9)).
   let day45 := t.certified.addDays 45
-  let s22InTime := t.s22Notice.any (·.le day45)
+  let s22InTime := t.s22Notice.any (fun n => n.le (day45.lastDayS26 t.holidays))
   let window : String × Date := match (if s22InTime then t.s22Notice else none), t.s22AgreedEnd with
     | some _, some a => ("s. 22(1), agreed further period", a)
     | some n, none => ("s. 22(1)", n.addDays 30)
@@ -138,11 +156,20 @@ def decisionDeadline (t : Timeline) : String × Date :=
   -- s. 21(2)–(5) need the s. 25.2(1) notice before the end of that period;
   -- s. 21(6)–(8) need the s. 25.3(1) order before the end of it.
   let nsInTime := t.ns.notice.any (·.le window.2) || t.ns.order.any (·.le window.2)
-  match (if nsInTime then nsAdjusted t.ns else none) with
+  match (if nsInTime then nsAdjusted t.ns t.holidays else none) with
   | some r =>
     match t.nsAgreedEnd with
     | some a => ("s. 21(2)–(8), agreed further period", a)
-    | none => r
+    | none =>
+      -- Those subsections also let the period run to "the end of any further
+      -- period that the Minister and the applicant agree on". A period already
+      -- agreed under s. 22(1) that ends later is treated as one, so it is not cut
+      -- short. With no agreed period the date is used as written, even if it falls
+      -- before the 45 or 30 days end (for example, where the s. 25.2(1) notice was
+      -- sent well before the certified date).
+      match (if s22InTime then t.s22AgreedEnd else none) with
+      | some a => if r.2.lt a then window else r
+      | none => r
   | none => window
 
 /-- s. 23(1): after a notice that the Minister is not satisfied, 30 days to
@@ -168,27 +195,30 @@ structure DecisionInput where
   timeline : Timeline
   /-- the day as at which you are asking -/
   asOf : Date
-  /-- Minister's satisfaction notice under s. 21(1) or s. 22(2) -/
+  /-- Minister's satisfaction notice under s. 21(1) or s. 22(2). It counts only
+  if sent by `asOf` and within the period. After the period the Minister is
+  already deemed satisfied, and a later notice only says so (s. 21(9), s. 22(4)). -/
   satisfiedNotice : Option Date := none
   /-- s. 23(1) notice that the Minister is not satisfied. The code assumes it was
   sent within the s. 21 or s. 22 period and does not check its date against the
-  deadline. -/
+  deadline. One dated after `asOf` is ignored. -/
   s23Notice : Option Date := none
   /-- the s. 23(3) result once given: true for (a), false for (b) -/
   s23Result : Option Bool := none
   deriving Repr
 
 def decision (i : DecisionInput) : Decision :=
-  let deadline := (decisionDeadline i.timeline).2
-  match i.satisfiedNotice with
-  | some _ => .satisfied
-  | none =>
-    match i.s23Notice with
-    | some _ =>
-      match i.s23Result with
-      | some true => .satisfied
-      | some false => .notSatisfied
-      | none => .pending
-    | none => if deadline.lt i.asOf then .deemedSatisfied else .pending
+  -- Interpretation Act s. 26: a notice due on a Sunday or other holiday may be sent
+  -- on the next day that is not one, so deemed approval waits for that day to pass.
+  let deadline : Date := (decisionDeadline i.timeline).2
+  let lastDay := deadline.lastDayS26 i.timeline.holidays
+  if i.satisfiedNotice.any (fun n => n.le i.asOf && n.le lastDay) then .satisfied
+  else if i.s23Notice.any (fun n => n.le i.asOf) then
+    match i.s23Result with
+    | some true => .satisfied
+    | some false => .notSatisfied
+    | none => .pending
+  else if lastDay.lt i.asOf then .deemedSatisfied
+  else .pending
 
 end CanadaMergers.ICA.NetBenefit

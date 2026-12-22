@@ -53,8 +53,9 @@ structure TargetSize where
   /-- gross revenues from sales in, from or into Canada generated from all the
   assets concerned, whether or not those assets are in Canada
   (s. 110(2)–(6)). NTR s. 11 is narrower: it speaks of sales "in or from
-  Canada generated from the assets in Canada". Enter the figure you have
-  measured and note which base you used. -/
+  Canada generated from the assets in Canada". The code does not choose between
+  them. The s. 110 figure is never the smaller of the two, so it is the cautious
+  one to enter. Note which base you used. -/
   revenuesFromAssets : CAD
   deriving Repr
 
@@ -66,7 +67,8 @@ inductive Transaction where
   an operating business or controls an entity that does. `before` and `after`
   are the votes carried by the voting shares held by the acquirer(s) together
   with their affiliates, as a share of the votes attached to all outstanding
-  voting shares. -/
+  voting shares. For `before`, that is a reading: s. 110(3)(b)(iii) mentions only
+  "the person or persons" acquiring (README, item 9). -/
   | shares (corp : TargetSize) (operatingBusiness : Bool) (publiclyTraded : Bool)
       (before after : Share)
   /-- s. 110(3.1): one transaction completed through both an acquisition of
@@ -75,12 +77,15 @@ inductive Transaction where
   | assetsAndShares (assetPart sharePart : TargetSize) (operatingBusiness : Bool)
       (publiclyTraded : Bool) (before after : Share)
   /-- s. 110(4), (4.1): amalgamation of two or more entities. `amalgamating`
-  lists each amalgamating entity together with its affiliates. -/
+  lists each amalgamating entity together with its affiliates.
+  `operatingBusiness` is true if at least one of the amalgamating entities
+  carries on an operating business or controls an entity that does. -/
   | amalgamation (continuing : TargetSize) (operatingBusiness : Bool)
       (amalgamating : List PartySize)
   /-- s. 110(5): two or more persons combining to carry on business otherwise
-  than through a corporation, where one contributes assets forming all or
-  part of an operating business. -/
+  than through a corporation, where one or more of them, or of their
+  affiliates, contributes assets forming all or part of an operating business
+  that those persons or affiliates carry on. -/
   | combination (subject : TargetSize) (operatingBusinessContributed : Bool)
   /-- s. 110(6): acquisition of an interest in a combination that carries on
   an operating business otherwise than through a corporation. Shares are of
@@ -128,7 +133,9 @@ structure Exemptions where
   provisions allowing for its orderly termination. -/
   jvRestrictedAndTerminable : Bool := false
   /-- s. 113(a): all the parties are affiliates of each other (see
-  `CompetitionAct.allAffiliatesOfEachOther`). -/
+  `CompetitionAct.allAffiliatesOfEachOther`). For an acquisition of shares or of
+  an interest in a combination, the parties are the acquirer(s) and the
+  corporation or combination, not the seller (s. 109(2)). -/
   allPartiesAffiliates : Bool := false
   /-- s. 113(a.1): the Minister of Finance has certified under s. 94(b) that the
   transaction is or would be in the public interest. -/
@@ -141,7 +148,8 @@ structure Exemptions where
   substantially similar information was supplied with an ARC request. -/
   waiverWithinPriorYear : Bool := false
   /-- s. 113(d) with NTR s. 15: exempt asset securitization (see
-  `NTR.securitizationExempt`). -/
+  `NTR.securitizationExempt`). It covers acquisitions of assets, so it is applied
+  to asset deals only; see `exemptionsFound`. -/
   assetSecuritization : Bool := false
   deriving Repr
 
@@ -149,11 +157,14 @@ structure Exemptions where
 combination-interest acquisition). -/
 structure PriorCompliance where
   /-- s. 115(1): s. 114 was complied with, in relation to the same limit in
-  s. 110(3) or (6), within the three years immediately before. -/
+  s. 110(3) or (6), and this acquisition would take the acquirer over that limit
+  within the three years immediately following. Measure to the acquisition, not
+  to signing. -/
   sameLimitWithinThreeYears : Bool := false
   /-- s. 115(2): at the time of an earlier compliance triggered by the 20% or
   35% limit, notice of this further acquisition (taking the acquirer over 50%)
-  was given with a detailed written description of its steps. -/
+  was given with a detailed written description of its steps. The relief is given
+  only if the 50% limit applies to the deal entered and would be exceeded. -/
   furtherAcquisitionNoticed : Bool := false
   /-- s. 115(3)(a): carried out in accordance with that description. -/
   carriedOutAsDescribed : Bool := false
@@ -314,10 +325,14 @@ def exemptionsFound (d : Deal) : List Note :=
     (e.financeMinisterCertificate, ⟨"s. 113(a.1)", "Minister of Finance public-interest certificate under s. 94(b)"⟩),
     (e.arcIssued, ⟨"s. 113(b)", "advance ruling certificate issued under s. 102"⟩),
     (e.waiverWithinPriorYear, ⟨"s. 113(c)", "notification waived within the preceding year after an ARC request"⟩),
-    -- NTR s. 15 exempts only "an acquisition". s. 114(1) lists acquisitions
-    -- (para. (a)) apart from amalgamations (para. (b)) and the forming of a
-    -- combination (para. (c)). The acquisitions are the ones s. 111 reaches.
-    (s111 && e.assetSecuritization, ⟨"s. 113(d); NTR s. 15", "asset securitization transaction"⟩)
+    -- NTR s. 15 exempts "an acquisition of financial assets" (1) and "an
+    -- acquisition of assets other than financial assets" (2). It does not cover an
+    -- amalgamation or the forming of a combination. NTR s. 2 leaves "a voting share
+    -- of a corporation or an interest in a combination" out of "financial asset",
+    -- and the Act treats those two apart from "assets" (ss. 110(2), (3), (6),
+    -- 111(c), 114(1)(a)). So the flag is applied to asset deals only. For a mixed
+    -- deal, see `warnings`.
+    (a && e.assetSecuritization, ⟨"s. 113(d); NTR s. 15", "asset securitization transaction"⟩)
   ]
   (items.filter (fun p => p.1)).map (fun p => p.2)
 
@@ -331,6 +346,13 @@ def priorComplianceRelief (d : Deal) : Option Note :=
     | .shares .. => true
     | .combinationInterest .. => true
     | _ => false
+  -- s. 115(2), (3): only a further acquisition "that would result in a fifty per
+  -- cent limit ... being exceeded".
+  let over50 := match d.tx with
+    | .shares _ _ pub before after => votingLimit pub before == 50 && after.gtPct 50
+    | .combinationInterest _ _ pb pa ab aa =>
+        (pb.gtPct 35 || ab.gtPct 35) && (pa.gtPct 50 || aa.gtPct 50)
+    | _ => false
   let p := d.prior
   if !isInterestAcq then none
   else if p.sameLimitWithinThreeYears then
@@ -339,7 +361,7 @@ def priorComplianceRelief (d : Deal) : Option Note :=
     let noticeOk := match p.additionalNoticeDaysBefore with
       | some n => 7 ≤ n && n ≤ 20
       | none => false
-    if p.furtherAcquisitionNoticed && p.carriedOutAsDescribed && noticeOk && p.completedWithinOneYear then
+    if over50 && p.furtherAcquisitionNoticed && p.carriedOutAsDescribed && noticeOk && p.completedWithinOneYear then
       some ⟨"s. 115(2)–(4)", "further acquisition over 50% noticed at the earlier filing, carried out as described, additional notice within 21, and at least 7, days before, completed within one year"⟩
     else none
 
@@ -367,10 +389,10 @@ def warnings (d : Deal) : List Note :=
         (if votingLimit pub before == 50 && !before.gtPct 50 then [affiliates] else [])
     | _ => []
   let e := d.exemptions
-  let flagged := e.ordinaryCourse || e.underwriting || e.resourcePropertyFarmIn || e.resourceEquityFarmIn
+  let flagged := e.ordinaryCourse || e.underwriting || e.resourcePropertyFarmIn || e.resourceEquityFarmIn || e.assetSecuritization
   let w3 : List Note := match d.tx with
     | .assetsAndShares .. =>
-        (if flagged then [⟨"s. 111", "s. 111(a), (b), (e) or (f) was flagged on a mixed asset and share deal. Each of those paragraphs can describe only one leg, so it was not applied. Check whether the other leg is notifiable on its own."⟩] else []) ++
+        (if flagged then [⟨"s. 111; NTR s. 15", "s. 111(a), (b), (e) or (f), or asset securitization (NTR s. 15), was flagged on a mixed asset and share deal. Each of those can describe only one leg, so it was not applied. Check whether the other leg is notifiable on its own."⟩] else []) ++
         (if d.prior.sameLimitWithinThreeYears || d.prior.furtherAcquisitionNoticed then [⟨"s. 115", "s. 115 relief covers acquisitions of voting shares or of an interest in a combination. It was not applied to this mixed deal, because the asset leg is not covered. If the asset leg is not notifiable on its own, consider the share leg separately."⟩] else [])
     | _ => []
   let w2 : List Note := [⟨"s. 113.1", "anti-avoidance: if the transaction is designed to avoid Part IX, ss. 114–123.1 apply to its substance. Not assessed here."⟩]
@@ -397,11 +419,16 @@ Commissioner specifies); s. 114 then applies as if no notice had been given or
 information supplied. `noticeAndInfoGiven` is the day by which both had been
 done: if the information came after the notice, enter the day the information
 was supplied. Returns true if the filing still covers a completion on
-`completion`. The last day of either period is moved to the next day that is not
+`completion`. A `longerUntil` date that falls before the year ends is ignored,
+because the Commissioner can only lengthen the year. The last day of either
+period is moved to the next day that is not
 a holiday (s. 108(3), Interpretation Act s. 26); pass your holidays in `cal`. -/
 def noticeStillEffective (noticeAndInfoGiven completion : Date) (longerUntil : Option Date := none)
     (cal : Waiting.Calendar := {}) : Bool :=
-  let limit := longerUntil.getD (noticeAndInfoGiven.addYears 1)
+  let oneYear := noticeAndInfoGiven.addYears 1
+  let limit := match longerUntil with
+    | some d => if oneYear.lt d then d else oneYear
+    | none => oneYear
   completion.le (Waiting.firstNonHolidayFrom cal limit)
 
 /-- s. 123.1(1)(d): the maximum administrative monetary penalty for completing

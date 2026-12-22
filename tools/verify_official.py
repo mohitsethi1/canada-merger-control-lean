@@ -31,8 +31,8 @@ FILES = [
 ]
 # Sections of the Interpretation Act that the code or the README relies on:
 # s. 3 (it applies to every enactment), s. 14 (marginal notes), ss. 26-30 and
-# 35 (time and holidays, through s. 108(3) of the Competition Act).
-INTERPRETATION = ["3", "14", "26", "27", "28", "29", "30", "35"]
+# 35 (time and holidays), and s. 37 (the meaning of "year").
+INTERPRETATION = ["3", "14", "26", "27", "28", "29", "30", "35", "37"]
 
 # Marginal notes are left out on both sides: they are not part of the
 # enactment (Interpretation Act s. 14) and the copies place them differently.

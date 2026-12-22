@@ -40,7 +40,11 @@ inductive EntityKind where
 /-- One holder of voting interests in the entity being tested.
 
 `inClass` is whether the holder is a Canadian (for s. 26 itself), a WTO
-investor (s. 14.1(7)) or a trade agreement investor (s. 14.11(7)).
+investor (s. 14.1(7)) or a trade agreement investor (s. 14.11(7)). In the last
+two tests a Canadian holder is neither in the class nor an outsider: the
+outsiders are "non-Canadians, other than" those investors (ss. 14.1(7)(a)(ii),
+14.11(7)(a)(ii)). This model has no third value, so check a case with Canadian
+holders by hand.
 
 `group` is the id of the voting group (s. 3, "voting group") the holder
 belongs to, if any. -/
@@ -144,7 +148,13 @@ def canadianControlled (e : EntityFacts) (m : MinisterialStatus := {}) (forPartI
 /-- s. 14.1(7)(b) / s. 14.11(7)(b): where a Canadian and a WTO investor (or
 trade agreement investor) own equally all the voting shares of a corporation,
 the corporation is deemed WTO investor-controlled (trade agreement
-investor-controlled). Pass `bothCanadianAndInvestor` when that is the case. -/
+investor-controlled). Pass `bothCanadianAndInvestor` when that is the case.
+
+This is paragraph (c) of the definitions in ss. 14.1(6) and 14.11(6) only.
+Paragraphs (d) and (e) can make a corporation, limited partnership or trust that
+no one controls in fact through its voting interests an investor of that kind,
+if at least two-thirds of its directors, general partners or trustees are "any
+combination of Canadians and" those investors. Check those by hand. -/
 def investorControlled (e : EntityFacts) (bothCanadianAndInvestor : Bool := false) : Finding :=
   if bothCanadianAndInvestor then .met else classControlled e
 
@@ -191,9 +201,13 @@ structure InvestorProfile where
   so do not set this after that. It does not apply for Part IV.1 (s. 26(3.1))
   or to the establishment of a new business. -/
   deemedCanadianS26_3 : Bool := false
-  /-- s. 14.1(6) "WTO investor" -/
+  /-- s. 14.1(6) "WTO investor". Set it whenever the definition is met, including
+  for a trade agreement investor or a state-owned enterprise: a government of a
+  WTO Member is a WTO investor (paragraph (b)). ss. 14.1(1.1) and (4) turn on
+  this flag. -/
   wto : Bool := false
-  /-- s. 14.11(6) "trade agreement investor" -/
+  /-- s. 14.11(6) "trade agreement investor". Many are also WTO investors; if so,
+  set both. -/
   tradeAgreement : Bool := false
   /-- s. 3 "state-owned enterprise": a foreign government or its agency; an
   entity controlled or influenced, directly or indirectly, by one; or an

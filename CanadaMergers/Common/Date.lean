@@ -7,7 +7,7 @@ A proleptic Gregorian calendar date with conversion to and from a day count,
 so that statutory periods ("30 days after the day on which ...") can be
 computed exactly. The conversion uses the standard civil-from-days
 algorithm. The month and year helpers (`subMonths`, `addYears`) follow
-Interpretation Act ss. 28 and 37(1).
+Interpretation Act ss. 28 and 37(1), and `lastDayS26` follows s. 26.
 -/
 
 namespace CanadaMergers
@@ -86,6 +86,21 @@ def addYears (x : Date) (n : Nat) : Date :=
 
 /-- Number of days from `a` to `b` (0 if `b` is before `a`). -/
 def daysBetween (a b : Date) : Nat := b.toDays - a.toDays
+
+/-- The first day on or after `x` that is not a Sunday or a listed holiday
+(`fuel` bounds the search). -/
+def nextNonHoliday (holidays : List Date) : Nat → Date → Date
+  | 0, x => x
+  | fuel + 1, x =>
+    if x.isSunday || holidays.contains x then nextNonHoliday holidays fuel (x.addDays 1) else x
+
+/-- Interpretation Act s. 26: where a time limit ends on a holiday, the thing may
+be done on the next day that is not a holiday. `x` is the last day by plain
+count. Sunday is a holiday (s. 35(1)); list the others yourself. Saturday is not
+one. Competition Act s. 108(3) makes it one for Part IX only, so use
+`Waiting.firstNonHolidayFrom` there. -/
+def lastDayS26 (x : Date) (holidays : List Date := []) : Date :=
+  nextNonHoliday holidays 30 x
 
 end Date
 

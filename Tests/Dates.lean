@@ -27,5 +27,10 @@ example : (⟨2024, 2, 29⟩ : Date).addYears 1 = ⟨2025, 2, 28⟩ := by decide
 example : (⟨2026, 6, 30⟩ : Date).subMonths 15 = ⟨2025, 3, 30⟩ := by decide
 -- Interpretation Act s. 28(c): February 2025 has no 31st, so its last day.
 example : (⟨2026, 5, 31⟩ : Date).subMonths 15 = ⟨2025, 2, 28⟩ := by decide
+-- Interpretation Act s. 26: Sunday September 13, 2026 moves to Monday; a Saturday
+-- does not move; a listed holiday does.
+example : (⟨2026, 9, 13⟩ : Date).lastDayS26 = ⟨2026, 9, 14⟩ := by decide +kernel
+example : (⟨2026, 9, 12⟩ : Date).lastDayS26 = ⟨2026, 9, 12⟩ := by decide +kernel
+example : (⟨2026, 12, 25⟩ : Date).lastDayS26 [⟨2026, 12, 25⟩] = ⟨2026, 12, 26⟩ := by decide +kernel
 
 end Tests.Dates

@@ -412,4 +412,4 @@ Marginal note: Exception
 
 ---
 
-*End of Part IX. Sections 124.1 to 124.6 are in Part X and are not included here.*
+*End of Part IX. Sections 124.1 onward are in Part X and are not included here.*

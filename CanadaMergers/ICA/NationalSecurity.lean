@@ -5,11 +5,12 @@ import CanadaMergers.Common.Judgment
 /-!
 # Investment Canada Act, Part IV.1 — national security review
 
-Act ss. 25.1–25.4 and the National Security Review of Investments
-Regulations (SOR/2009-271), current to 2026-11-29.
+Act ss. 25.1–25.4 (current to 2026-12-07) and the National Security Review of
+Investments Regulations (SOR/2009-271, current to 2026-11-29).
 
 Computed: the prescribed periods (Regulations ss. 2–6) and whether an
-investment can be implemented (s. 25.2(2), s. 25.3(3)).
+investment can be implemented (s. 25.2(2), s. 25.3(3)). The dates are plain
+calendar counts; `Date.lastDayS26` applies Interpretation Act s. 26.
 
 Judgment, taken as input: whether the Minister has reasonable grounds to
 believe the investment could be injurious to national security (s. 25.2(1)),
@@ -33,7 +34,9 @@ open CanadaMergers
 periods in Regulations ss. 2 and 4(b). Each of those periods begins on the day
 the investment first comes to the Minister's attention. -/
 inductive Route where
-  /-- s. 11 investment (notified): s. 13(1) certified date -/
+  /-- s. 11 investment (notified): s. 13(1) certified date. Use this too for a
+  cultural investment ordered reviewed under s. 15, which is still an investment
+  referred to in s. 11. -/
   | notified (certifiedDate : Date)
   /-- s. 14 investment (reviewable): s. 18(1) certified date -/
   | reviewed (certifiedDate : Date)

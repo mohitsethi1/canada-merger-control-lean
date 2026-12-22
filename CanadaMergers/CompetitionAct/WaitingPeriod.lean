@@ -47,7 +47,12 @@ Remembrance Day, and days proclaimed as days of general prayer, mourning,
 public rejoicing or thanksgiving (Thanksgiving Day), plus some provincial and
 municipal days. Boxing Day is not on the federal list, and s. 108(3)(b)
 already makes the Monday and Tuesday after a weekend Christmas holidays.
-Check the current s. 35(1) before entering the list. -/
+Check the current s. 35(1) before entering the list.
+
+Enter each holiday on its own date even if that is a Saturday or Sunday: the code
+adds the extra Monday under s. 108(3)(c). Provincial and municipal days are
+holidays only "in" that province or municipality (s. 35(1)(a), (b)). Neither Act
+says which place counts for a filing, so whether to list them is your call. -/
 structure Calendar where
   holidays : List Date := []
   deriving Repr
@@ -89,12 +94,16 @@ the period ends at the end of day `event + N`. Returned unadjusted. -/
 def daysAfter (event : Date) (n : Nat) : Date := event.addDays n
 
 structure Inputs where
-  /-- day the s. 114(1) information was received (apply `deemedReceipt` first) -/
+  /-- day the s. 114(1) information was received (apply `deemedReceipt` first). If
+  more than one person has to supply it, use the day the last of it was received.
+  For an unsolicited or hostile bid, leave out the target's information
+  (s. 123(3)). -/
   infoReceived : Date
   /-- day an SIR under s. 114(2) was sent, if any -/
   sirSent : Option Date := none
   /-- day the s. 114(2) information was received, if it has been (apply
-  `deemedReceipt` first: s. 108(4) covers anything submitted) -/
+  `deemedReceipt` first: s. 108(4) covers anything submitted). The same two
+  points apply: the last of it counts, and a hostile target's is left out. -/
   sirInfoReceived : Option Date := none
   /-- day of a no-action notice under s. 123(2), if any -/
   noActionNotice : Option Date := none
