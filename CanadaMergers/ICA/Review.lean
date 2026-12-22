@@ -127,6 +127,9 @@ structure Case where
   investor : InvestorProfile
   investment : Investment
   target : Target := {}
+  /-- Fill this in for every acquisition of control. If it is left out, the
+  asset value is taken as $0, so a direct acquisition tested on asset value
+  comes back as notifiable instead of asking for the figure. -/
   values : Values := ⟨0, none, none, none⟩
   s10 : S10Exemptions := {}
   /-- s. 10(1.1): realization of security not subject to financial-institution

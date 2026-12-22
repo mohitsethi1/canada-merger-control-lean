@@ -17,9 +17,12 @@ any ministerial determination or declaration (s. 26(2.1)–(2.32), (3)).
 
 Section 27 (look-through of partnerships, trusts and joint ventures, bearer
 shares, the 1% holders statement) changes who counts as owning votes. Apply it
-when you build the holder list: list the partners, beneficiaries or members
-in place of the partnership, trust or joint venture (s. 27(a)); mark bearer
-shares as held outside the class unless shown otherwise (s. 27(c)).
+when you build the holder list: where a partnership, trust or joint venture
+owns the votes, list its partners, beneficiaries or members instead, in
+proportion to their ownership interests in its assets (s. 27(a)). The exception
+is a trust described in s. 26(2) (one not controlled in fact through its voting
+interests): list it as one holder, with its own status. Mark bearer shares as
+held outside the class unless shown otherwise (s. 27(c)).
 -/
 
 namespace CanadaMergers.ICA

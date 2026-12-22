@@ -29,8 +29,9 @@ namespace CanadaMergers.ICA.NationalSecurity
 
 open CanadaMergers
 
-/-- s. 25.1: the investment's route into Part IV.1, which sets the start of
-the Regulations' periods. -/
+/-- s. 25.1: the investment's route into Part IV.1, which sets the end of the
+periods in Regulations ss. 2 and 4(b). Each of those periods begins on the day
+the investment first comes to the Minister's attention. -/
 inductive Route where
   /-- s. 11 investment (notified): s. 13(1) certified date -/
   | notified (certifiedDate : Date)

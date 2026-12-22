@@ -78,8 +78,9 @@ def isCrownId (g : Group) (i : Nat) : Bool :=
   | some n => n.isCrown
   | none => false
 
-/-- s. 2(3): `a` is a subsidiary of `b` if it is controlled (directly or
-indirectly) by `b`. -/
+/-- s. 2(3): `a` is a subsidiary of the entity `b` if it is controlled
+(directly or indirectly) by `b`. An individual is not an entity (s. 2(1)). The
+function does not check `isIndividual`, so use it only where `b` is an entity. -/
 def isSubsidiaryOf (g : Group) (a b : Nat) : Bool :=
   a != b && (controlChain g defaultFuel a).contains b
 
@@ -89,6 +90,12 @@ the same entity or individual, or (para. (b)) both are affiliated with the
 same entity at the same time; an individual is affiliated with an entity it
 controls (para. (c)). For a group described by direct-control links, all of
 these come to: the two share a common controller, or one controls the other.
+
+This assumes each member has at most one controller. An entity other than a
+corporation can have two under s. 2(4)(c): one entitled to more than 50% of its
+profits, another to more than 50% of its assets on dissolution. If both are
+entities, s. 2(2)(b) deems them affiliated with each other. The model does not
+capture that, so check that case by hand.
 
 `ignoreCrown := true` applies s. 108(2): for Part IX (except s. 113), entities
 are not affiliated by reason only that both are controlled by Her Majesty in

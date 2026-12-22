@@ -5,8 +5,9 @@ import CanadaMergers.Common.Judgment
 /-!
 # Investment Canada Act, Part IV — net benefit review timeline and factors
 
-Computed: the s. 13 receipt window, the s. 15 cultural window, the s. 18(3)
-deemed-complete date, and the deadlines in ss. 21–23, including the
+Computed: the s. 12 notice deadline, the s. 15 cultural window, the
+s. 17(2)(b) deadline for an application filed after implementation, the end of
+the 15 days in s. 18(3), and the deadlines in ss. 21–23, including the
 extensions in s. 21(2)–(8) when a national security notice or order
 intervenes, and the deemed approval in s. 21(9) and s. 22(4).
 
@@ -81,8 +82,10 @@ structure Timeline where
 
 def earlier (a b : Date) : Date := if a.le b then a else b
 
-/-- The end of the period from which s. 21(2)–(8) count 30 days, given a base
-period end. -/
+/-- The last day for the Minister's notice under s. 21(2)–(8), with the
+provision: 30 days after the event or period end that the subsection names.
+`none` when there is no s. 25.2(1) notice and no s. 25.3(1) order. An agreed
+further period is handled in `decisionDeadline`. -/
 def nsAdjusted (ns : NSEvents) : Option (String × Date) :=
   match ns.order with
   | some o =>
@@ -152,7 +155,9 @@ structure DecisionInput where
   asOf : Date
   /-- Minister's satisfaction notice under s. 21(1) or s. 22(2) -/
   satisfiedNotice : Option Date := none
-  /-- s. 23(1) notice that the Minister is not satisfied -/
+  /-- s. 23(1) notice that the Minister is not satisfied. The code assumes it was
+  sent within the s. 21 or s. 22 period and does not check its date against the
+  deadline. -/
   s23Notice : Option Date := none
   /-- the s. 23(3) result once given: true for (a), false for (b) -/
   s23Result : Option Bool := none

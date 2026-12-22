@@ -24,7 +24,7 @@ What is taken from the source text:
 INTERPRETATION ACT. s. 108(3) says periods are calculated "in accordance
 with sections 26 to 30 of the Interpretation Act". Those sections were
 checked on Justice Laws on 2026-12-11 (Act current to 2026-11-29) but are not
-copied in source/, so read them before relying on a date:
+copied in source/. In summary:
 - s. 35(1) makes Sunday a holiday; the other s. 35(1) holidays are supplied
   by you in `Calendar.holidays`;
 - s. 26: a time limit that ends on a holiday runs to the next day that is not

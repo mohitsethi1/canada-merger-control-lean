@@ -7,7 +7,8 @@ import CanadaMergers.ICA.Status
 
 - s. 28(1): the only ways a non-Canadian acquires control of a Canadian
   business (paragraphs (a), (b), (c) and subparagraphs (d)(i), (d)(ii)).
-- s. 28(2): direct and indirect control of entities.
+- s. 28(2)(b): direct control of an entity. Indirect control and associated
+  entities (s. 28(2)(a), (c), (d)) are not modelled.
 - s. 28(3): presumptions about acquisition of control.
 - s. 28(4)–(6.3): ministerial determinations and declarations, taken as input.
 -/
@@ -30,8 +31,9 @@ inductive Manner where
   | c
   /-- s. 28(1)(d)(i): voting interests of an entity that controls an entity in
   Canada carrying on the business, with no acquisition of control of a
-  corporation incorporated outside Canada that controls it (an indirect
-  acquisition through a Canadian parent) -/
+  corporation incorporated outside Canada that controls it (for example, buying
+  a Canadian holding corporation). Treated here as a direct acquisition, because
+  s. 14(1)(b) applies the s. 14(3) limits to it. -/
   | dI
   /-- s. 28(1)(d)(ii): the same, where control of a corporation incorporated
   outside Canada is acquired (an indirect acquisition) -/
@@ -92,10 +94,14 @@ def controlsDirectly (kind : EntityKind) (owned : Share) (controlsInFact : Findi
   else .notMet
 
 /-- s. 28(3), with any ministerial determination or declaration under
-s. 28(4), (4.1), (5), (6.1) or (6.2) taking precedence.
+s. 28(4), (4.1), (5), (6.1) or (6.2) taking precedence. A determination under
+s. 28(4.1) is made for the purposes of Part IV.1 only, so do not enter it when
+testing for notification or net benefit review (Parts III and IV).
 
 `acquired` is the voting interests (or undivided ownership interests in voting
-shares) held after the acquisition. `notControlledInFact` is whether it can
+shares) held after the acquisition. Use this only where the acquirer did not
+already control the entity: the function does not test that, and returns `.met`
+for a majority holder who buys more. `notControlledInFact` is whether it can
 be established that, on the acquisition, the corporation is not controlled in
 fact by the acquirer through the ownership of voting shares (s. 28(3)(c)). -/
 def acquiresControl (kind : EntityKind) (acquired : Share)

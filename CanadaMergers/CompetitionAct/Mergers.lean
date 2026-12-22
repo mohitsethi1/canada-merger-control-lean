@@ -201,7 +201,9 @@ def s95Applies (f : S95Facts) : Finding :=
 /-- s. 97: no application under s. 92 (a) more than one year after substantial
 completion, for a merger that was the subject of an ARC request or a s. 114
 notification; (b) otherwise, more than three years after. Returns the last
-day an application may be made. -/
+day of that period as a plain calendar count. If that day is a Sunday or other
+holiday, Interpretation Act s. 26 may allow the application on the next day
+that is not a holiday. That is not applied here. -/
 def limitationDeadline (substantialCompletion : Date) (arcRequestedOrNotified : Bool) : Date :=
   substantialCompletion.addYears (if arcRequestedOrNotified then 1 else 3)
 

@@ -5,7 +5,7 @@ import CanadaMergers
 
 Illustration only. Not legal advice. The figures below are made up.
 
-Copy this file to `Checks/LocalDeal.lean` (git-ignored), change the numbers
+Copy this file to `Checks/LocalDeal.lean` (git-ignored), change everything
 marked CHANGE, and build (`lake build Checks`) or open it in VS Code with the
 Lean extension. Do not commit real deal facts. The `#eval` lines
 print the answer with the provisions relied on.
@@ -32,6 +32,7 @@ def competitionDeal : Deal :=
     -- ss. 111–113: set any exemption that applies.          CHANGE
     exemptions := {} }
 
+-- s. 110(8): the amount is set for each year. This is the 2026 amount.  CHANGE
 open CanadaMergers.CompetitionAct.PartIX in
 #eval check { transactionThreshold := 93 * million } competitionDeal
 
@@ -48,6 +49,7 @@ def icaCase : Case :=
     -- Regulations s. 3.1 asset value; ss. 3.3–3.5 enterprise value.  CHANGE
     values := { assetValue := 400 * million, enterpriseValue := some (2500 * million) } }
 
+-- ss. 14.1(1)(e), 14.11(1)(b): the year the investment is implemented.  CHANGE
 open CanadaMergers.ICA in
 #eval checkForYear icaCase 2026
 

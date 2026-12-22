@@ -30,8 +30,9 @@ listed below.
   2026, following a decision by the Minister of Industry."). No 2026 Gazette
   notice was found.
 
-2022–2025 are not included. A Bureau release for 2024 is listed in
-source/annual-figures.md, but its figure is not used here. The 2026 release says the threshold "will remain" at $93M
+2022–2025 are not built in. The Bureau announced that the amount stayed at
+$93M for 2022, 2023 and 2024 (see source/annual-figures.md). No 2025 release
+was found. The 2026 release says the threshold "will remain" at $93M
 and that an unadjusted threshold "remains the same as the threshold in the
 previous year", which implies $93M for 2025, but that is an inference.
 Pass the amount explicitly (see `PartIX.Config`) for those years.

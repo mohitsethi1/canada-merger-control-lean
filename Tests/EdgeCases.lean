@@ -32,8 +32,9 @@ example : (check cfg { parties := big, tx := .shares t120 true false (Share.pct 
 -- Public target: exactly 20% is not caught.
 example : (check cfg { parties := big, tx := .shares t120 true true (Share.pct 0) (Share.pct 20) }).notifiable = false := by decide +kernel
 
--- Already above 50% and buying more: notifiable on the literal reading, with
--- a warning that the reading is open.
+-- Already above 50% and buying more, with no exemption flagged: the voting
+-- test is met on the literal reading, with a warning. On ordinary facts
+-- s. 113(a) exempts this, because the holder already controls the target.
 def topUp : Deal := { parties := big, tx := .shares t120 true false (Share.pct 60) (Share.pct 70) }
 example : (check cfg topUp).notifiable = true := by decide +kernel
 example : (check cfg topUp).notes.any (fun n => n.cite == "s. 110(3)(b)(iii)") = true := by decide +kernel

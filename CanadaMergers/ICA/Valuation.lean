@@ -80,7 +80,7 @@ equivalents. -/
 def enterpriseValuePublic (i : PublicInput) : CAD :=
   marketCapitalization i + i.nonOperatingLiabilities - i.cash
 
-/-- s. 3 "trading period": the most recent 20 days of trading before the first
+/-- s. 2 "trading period": the most recent 20 days of trading before the first
 day of the month immediately preceding the month of filing (or of
 implementation). This returns that first day; the trading period is the 20
 trading days before it. -/
@@ -129,7 +129,10 @@ def enterpriseValuePrivate (i : PrivateInput) : CAD :=
 /-! ## s. 3.5 — acquisition of assets -/
 
 structure AssetDealInput where
-  /-- s. 3.5(2)(a), or (3) fair market value where not at arm's length -/
+  /-- s. 3.5(2)(a): consideration payable, per the transaction documents. Under
+  s. 3.5(3), where the parties are not at arm's length, or no or only nominal
+  consideration is payable, enter the fair market value of the Canadian
+  business instead. -/
   consideration : CAD
   /-- s. 3.5(2)(b): liabilities, other than operating liabilities, assumed -/
   assumedNonOperatingLiabilities : CAD

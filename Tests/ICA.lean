@@ -44,8 +44,9 @@ def soe (assets : CAD) : Case :=
 example : isOutcome (check (soe (600 * million)) y2026) .reviewable = true := by decide +kernel
 example : isOutcome (check (soe (500 * million)) y2026) .notifiable = true := by decide +kernel
 
-/-- A cultural business: the $5 million asset test applies to everyone
-(ss. 14.1(5), 14.11(5), 14(3)). -/
+/-- A direct acquisition of a cultural business: the $5 million asset test
+applies whichever kind of non-Canadian the investor is (ss. 14.1(5), 14.11(5),
+14(3)). -/
 def cultural (assets : CAD) : Case :=
   { investor := usInvestor, investment := .acquireControl .a, target := { culturalBusiness := true, prescribedCulturalActivity := true }, values := { assetValue := assets, enterpriseValue := some (10 * million) } }
 example : isOutcome (check (cultural (6 * million)) y2026) .reviewable = true := by decide +kernel
@@ -116,7 +117,7 @@ example : canadianControlled { kind := .corporation, totalVotes := 100, holders 
 example : canadianControlled { kind := .corporation, totalVotes := 100, holders := [⟨40, true, none⟩, ⟨60, false, none⟩] } = .notMet := by decide +kernel
 -- Two Canadians in a voting group with 30% each: (a) by group.
 example : canadianControlled { kind := .corporation, totalVotes := 100, holders := [⟨30, true, some 1⟩, ⟨30, true, some 1⟩, ⟨40, false, none⟩] } = .met := by decide +kernel
--- Widely held, Canadians own 30% in total: presumed not (s. 26(1)(d)) ...
+-- No majority holder, and Canadians own 30% in total: presumed not (s. 26(1)(d)) ...
 def widelyHeld : EntityFacts := { kind := .corporation, totalVotes := 100, holders := [⟨10, true, none⟩, ⟨10, true, none⟩, ⟨10, true, none⟩, ⟨35, false, none⟩, ⟨35, false, none⟩] }
 example : canadianControlled widelyHeld = .notMet := by decide +kernel
 -- ... unless not controlled in fact and two-thirds of the board are Canadians.

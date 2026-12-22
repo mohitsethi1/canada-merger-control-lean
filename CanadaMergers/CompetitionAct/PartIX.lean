@@ -22,10 +22,10 @@ Source: Competition Act, R.S.C. 1985, c. C-34, ss. 108–124, current to
 Figures go in already measured under the Notifiable Transactions
 Regulations; see `CompetitionAct.NTR` for those rules.
 
-Not modelled mechanically: s. 113.1 (anti-avoidance: Part IX applies to the
-substance of a transaction designed to avoid it). That is a judgment about
-design and substance; if you think it applies, describe the substance of
-the transaction as the input.
+Not modelled mechanically: s. 113.1 (anti-avoidance: if a transaction is
+designed to avoid Part IX, ss. 114 to 123.1 apply to its substance). That is
+a judgment about design and substance; if you think it applies, describe the
+substance of the transaction as the input.
 -/
 
 namespace CanadaMergers.CompetitionAct.PartIX
@@ -41,18 +41,20 @@ structure PartySize where
   revenues : CAD
   deriving Repr
 
-/-- Size figures for the thing whose size s. 110 measures: the operating
-business (s. 110(2)), the target corporation and the entities it controls
-(s. 110(3)), the continuing entity (s. 110(4)), or the assets that are the
+/-- Size figures for the thing whose size s. 110 measures: the assets
+of an operating business that are to be acquired (s. 110(2)), the target
+corporation and the entities it controls (s. 110(3)), the continuing entity (s. 110(4)), or the assets that are the
 subject-matter of a combination (s. 110(5)–(6)). NTR ss. 10–11.
 
 Assets of the corporation or continuing entity exclude equity interests in
 the entities it controls (s. 110(3)(a)(i), 110(4)(a)). -/
 structure TargetSize where
   assetsInCanada : CAD
-  /-- gross revenues from sales generated from those assets. The Act says
-  "in, from or into Canada" (s. 110(2)–(6)); NTR s. 11 says "in or from
-  Canada". Enter the figure you have measured and note which base you used. -/
+  /-- gross revenues from sales in, from or into Canada generated from all the
+  assets concerned, whether or not those assets are in Canada
+  (s. 110(2)–(6)). NTR s. 11 is narrower: it speaks of sales "in or from
+  Canada generated from the assets in Canada". Enter the figure you have
+  measured and note which base you used. -/
   revenuesFromAssets : CAD
   deriving Repr
 
@@ -346,7 +348,7 @@ structure Result where
   deriving Repr
 
 def warnings (d : Deal) : List Note :=
-  let above50 : Note := ⟨"s. 110(3)(b)(iii)", "acquirer already holds more than 50% of the votes. Read literally, s. 110(3)(b) asks only whether it would own more than 50% after the acquisition, and this model applies it that way, so the result is notifiable. But s. 110(3)(b) says \"as a result of the proposed acquisition\" and s. 115 speaks of a limit being \"exceeded\", which suggests a limit already passed is not caught again. Decide this before relying on the result."⟩
+  let above50 : Note := ⟨"s. 110(3)(b)(iii)", "acquirer and its affiliates already hold more than 50% of the votes. Check s. 113(a) first: a holder of more than 50% of the votes normally controls the corporation already (s. 2(4)(a)), and the parties to a share acquisition are the acquirer(s) and the corporation (s. 109(2)(a)), so all the parties are usually affiliates of each other and the acquisition is exempt. If so, set `allPartiesAffiliates`. On a mixed deal, check the parties to the asset part too. If s. 113(a) does not apply, this model treats the voting test as met, because s. 110(3)(b) read literally asks only whether the acquirer would own more than 50% after the acquisition. Whether notice is required also depends on the size tests, any exemption and s. 115. But s. 110(3)(b) says \"as a result of the proposed acquisition\" and s. 115 speaks of a limit being \"exceeded\", which suggests a limit already passed is not caught again. The words do not settle the point."⟩
   let affiliates : Note := ⟨"s. 110(3)(b)(iii)", "the 50% limit applies if \"the person or persons\" already own more than 20% or 35%. This model counts affiliates' existing shares in that test (the before figure is held with affiliates). If an affiliate, not the acquirer, holds the existing shares, consider whether the 20% or 35% limit applies instead."⟩
   let w1 : List Note := match d.tx with
     | .shares _ _ pub before _ =>
