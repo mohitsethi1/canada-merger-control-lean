@@ -85,7 +85,7 @@ def main():
             continue
         indexed.add(f"{act}-{number.group(0)}")
         body, at = text[act][number.group(0)], 0
-        for part in plain(r["quote"]).split(" ... "):
+        for part in map(plain, r["quote"].split(" ... ")):
             found = body.find(part, at)
             if not part or found < 0:
                 problems.append(f"{r['id']}: not word for word: {part[:80]!r}")
