@@ -225,6 +225,16 @@ example : decision { timeline := june8, asOf := ⟨2026, 7, 10⟩, s23Notice := 
 example : decision { timeline := { certified := ⟨2026, 9, 10⟩ }, asOf := ⟨2026, 10, 26⟩ } = .pending := by decide +kernel
 example : decision { timeline := { certified := ⟨2026, 9, 10⟩ }, asOf := ⟨2026, 10, 26⟩, satisfiedNotice := some ⟨2026, 10, 26⟩ } = .satisfied := by decide +kernel
 example : decision { timeline := { certified := ⟨2026, 9, 10⟩ }, asOf := ⟨2026, 10, 27⟩ } = .deemedSatisfied := by decide +kernel
+-- The same for a national security notice or order: Monday October 26 is in time,
+-- Tuesday is not.
+example : decision { timeline := { certified := ⟨2026, 9, 10⟩, ns := { notice := some ⟨2026, 10, 26⟩ } }, asOf := ⟨2026, 10, 27⟩ } = .pending := by decide +kernel
+example : (decisionDeadline { certified := ⟨2026, 9, 10⟩, ns := { notice := some ⟨2026, 10, 26⟩ } }).2 = ⟨2027, 1, 9⟩ := by decide +kernel
+example : decision { timeline := { certified := ⟨2026, 9, 10⟩, ns := { order := some ⟨2026, 10, 26⟩ } }, asOf := ⟨2026, 10, 27⟩ } = .pending := by decide +kernel
+example : decision { timeline := { certified := ⟨2026, 9, 10⟩, ns := { notice := some ⟨2026, 10, 27⟩ } }, asOf := ⟨2026, 10, 28⟩ } = .deemedSatisfied := by decide +kernel
+-- and for a s. 22(1) notice, sent on the Monday: 30 days from then.
+example : (decisionDeadline { certified := ⟨2026, 9, 10⟩, s22Notice := some ⟨2026, 10, 26⟩ }).2 = ⟨2026, 11, 25⟩ := by decide +kernel
+-- After a s. 23(1) notice there is no deemed approval when the period ends.
+example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 6, 1⟩, s23Notice := some ⟨2026, 4, 10⟩, satisfiedNotice := some ⟨2026, 5, 20⟩ } = .pending := by decide +kernel
 -- Day 45 on a listed holiday: certified September 27, 2026, day 45 is Wednesday
 -- November 11 (Remembrance Day).
 example : decision { timeline := { certified := ⟨2026, 9, 27⟩, holidays := [⟨2026, 11, 11⟩] }, asOf := ⟨2026, 11, 12⟩ } = .pending := by decide +kernel

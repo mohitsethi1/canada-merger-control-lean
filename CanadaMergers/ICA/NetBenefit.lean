@@ -100,8 +100,9 @@ structure Timeline where
   nsAgreedEnd : Option Date := none
   ns : NSEvents := {}
   /-- Holidays under Interpretation Act s. 35(1) other than Sundays, for s. 26.
-  Used to test whether a s. 22(1) or s. 25.3(7) notice was sent in time, and in
-  `decision`. The date `decisionDeadline` returns is still a plain count. -/
+  Used to test whether a s. 22(1), s. 25.2(1) or s. 25.3(7) notice or a
+  s. 25.3(1) order was in time, and in `decision`. The date `decisionDeadline`
+  returns is still a plain count. -/
   holidays : List Date := []
   deriving Repr
 
@@ -155,7 +156,8 @@ def decisionDeadline (t : Timeline) : String × Date :=
     | none, _ => ("s. 21(1)", day45)
   -- s. 21(2)–(5) need the s. 25.2(1) notice before the end of that period;
   -- s. 21(6)–(8) need the s. 25.3(1) order before the end of it.
-  let nsInTime := t.ns.notice.any (·.le window.2) || t.ns.order.any (·.le window.2)
+  let windowEnd : Date := window.2.lastDayS26 t.holidays
+  let nsInTime := t.ns.notice.any (·.le windowEnd) || t.ns.order.any (·.le windowEnd)
   match (if nsInTime then nsAdjusted t.ns t.holidays else none) with
   | some r =>
     match t.nsAgreedEnd with
@@ -196,8 +198,9 @@ structure DecisionInput where
   /-- the day as at which you are asking -/
   asOf : Date
   /-- Minister's satisfaction notice under s. 21(1) or s. 22(2). It counts only
-  if sent by `asOf` and within the period. After the period the Minister is
-  already deemed satisfied, and a later notice only says so (s. 21(9), s. 22(4)). -/
+  if sent by `asOf` and within the period. After the period, unless a s. 23(1)
+  notice was sent, the Minister is already deemed satisfied, and a later notice
+  only says so (s. 21(9), s. 22(4)). Enter a s. 23(3)(a) notice in `s23Result`. -/
   satisfiedNotice : Option Date := none
   /-- s. 23(1) notice that the Minister is not satisfied. The code assumes it was
   sent within the s. 21 or s. 22 period and does not check its date against the

@@ -123,14 +123,14 @@ def Target.isCultural (t : Target) : Bool :=
 structure Values where
   /-- Regulations s. 3.1: asset value (for s. 14(3) and s. 14.1(1.1)). For an
   indirect acquisition (s. 28(1)(d)(ii)) the limit is tested on
-  `canadianAssets` instead, where given (s. 14(3)(b), (4)). -/
+  `canadianAssets` instead (s. 14(3)(b), (4)). -/
   assetValue : CAD
   /-- Regulations ss. 3.3–3.5: enterprise value (for ss. 14.1(1), 14.11(1), (2)) -/
   enterpriseValue : Option CAD := none
   /-- s. 14(2), for s. 28(1)(d)(ii): value of the assets of the entity carrying
   on the Canadian business and all other entities in Canada whose control is
-  acquired. If it is left out, `assetValue` stands in for it in the s. 14(3)(b)
-  and (4) limits, which is too low if that covers only one of the entities. -/
+  acquired. If this or `allAssets` is left out, `check` asks for both, unless the
+  answer does not depend on them (for example, under s. 14.1(4)). -/
   canadianAssets : Option CAD := none
   /-- s. 14(2): value of the assets of all entities whose control is acquired in
   the transaction -/

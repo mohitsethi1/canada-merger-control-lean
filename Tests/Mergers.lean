@@ -101,6 +101,9 @@ example : orderAvailable { arcPending with applicationDate := some ⟨2027, 2, 1
 -- February 28, 2027. The application can be made on the Monday, not the Tuesday.
 example : orderAvailable { facts with substantialCompletion := some ⟨2026, 2, 28⟩, applicationDate := some ⟨2027, 3, 1⟩ } = .met := by decide +kernel
 example : orderAvailable { facts with substantialCompletion := some ⟨2026, 2, 28⟩, applicationDate := some ⟨2027, 3, 2⟩ } = .notMet := by decide +kernel
+-- s. 103 keeps the plain one-year count: an ARC of February 28, 2026 and a merger
+-- completed on Monday March 1, 2027 is outside it.
+example : orderAvailable { facts with arcIssuedOn := some ⟨2026, 2, 28⟩, substantialCompletion := some ⟨2027, 3, 1⟩, applicationDate := some ⟨2027, 6, 1⟩ } = .met := by decide +kernel
 
 -- The s. 93 factors are listed for reference (13 of them, including g.1–g.5).
 example : s93Factors.length = 13 := by decide
