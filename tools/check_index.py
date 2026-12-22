@@ -12,6 +12,8 @@ import json
 import re
 import sys
 
+from verify_official import md_sections
+
 SOURCES = {
     "CA": ["competition-act-s2-and-part-VIII-mergers", "competition-act-part-IX"],
     "NTR": ["notifiable-transactions-regulations"],
@@ -23,23 +25,17 @@ STRING = r'"((?:[^"\\]|\\.)*)"'
 
 
 def sections(act):
-    """Section number -> plain text, from the bold section numbers in source/."""
-    out, current = {}, None
+    """Section number -> plain text. Repealed sections are left out."""
+    out = {}
     for name in SOURCES[act]:
-        current = None
-        for line in open(f"source/{name}.md", encoding="utf-8"):
-            start = re.match(r"\*\*(\d+(?:\.\d+)*)\*\*", line)
-            if start:
-                current = start.group(1)
-            elif re.match(r"#+ ", line):
-                current = None
-            if current:
-                out[current] = out.get(current, "") + " " + line
-    return {k: plain(v) for k, v in out.items()}
+        for number, text in md_sections(f"source/{name}.md").items():
+            words = plain(re.sub(r"^\*\*.*?\*\*", " ", text, count=1))
+            if not words.startswith("[Repealed"):
+                out[number] = words
+    return out
 
 
 def plain(text):
-    text = re.sub(r"\*Marginal note:.*?\*(?=\s|$)", " ", text)
     text = re.sub(r"[*>]|^\s*-\s", " ", text, flags=re.M)
     text = re.sub(r"\s-\s", " ", text)
     text = text.translate(str.maketrans("’‘“”–", "''\"\"-"))

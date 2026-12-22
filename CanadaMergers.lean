@@ -14,4 +14,3 @@ import CanadaMergers.ICA.Valuation
 import CanadaMergers.ICA.Review
 import CanadaMergers.ICA.NetBenefit
 import CanadaMergers.ICA.NationalSecurity
-import CanadaMergers.Index.Sample

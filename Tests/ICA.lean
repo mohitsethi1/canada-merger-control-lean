@@ -262,11 +262,11 @@ example : mayImplement .clearedAfterReview = true := by decide +kernel
 /-! ## Rules tested on their own -/
 
 -- s. 3 "Canadian".
-example : isCanadian .citizen = .met := by decide
-example : isCanadian (.entity .met false) = .met := by decide
-example : isCanadian (.entity .met true) = .notMet := by decide
-example : isCanadian (.entity .undetermined false) = .undetermined := by decide
-example : isCanadian .other = .notMet := by decide
+example : isCanadian .citizen = .met := by decide +kernel
+example : isCanadian (.entity .met false) = .met := by decide +kernel
+example : isCanadian (.entity .met true) = .notMet := by decide +kernel
+example : isCanadian (.entity .undetermined false) = .undetermined := by decide +kernel
+example : isCanadian .other = .notMet := by decide +kernel
 -- s. 14.1(7)(b): a Canadian and a WTO investor own all the shares equally.
 def halves : EntityFacts :=
   { kind := .corporation, totalVotes := 100,
@@ -274,23 +274,23 @@ def halves : EntityFacts :=
 example : investorControlled halves true = .met := by decide +kernel
 example : investorControlled halves = .notMet := by decide +kernel
 -- s. 28(2)(b): a majority, or one-third or more with control in fact.
-example : controlsDirectly .corporation (Share.pct 51) .notMet = .met := by decide
-example : controlsDirectly .corporation ⟨1, 3⟩ .met = .met := by decide
-example : controlsDirectly .corporation (Share.pct 33) .met = .notMet := by decide
-example : controlsDirectly .limitedPartnership (Share.pct 50) .met = .notMet := by decide
+example : controlsDirectly .corporation (Share.pct 51) .notMet = .met := by decide +kernel
+example : controlsDirectly .corporation ⟨1, 3⟩ .met = .met := by decide +kernel
+example : controlsDirectly .corporation (Share.pct 33) .met = .notMet := by decide +kernel
+example : controlsDirectly .limitedPartnership (Share.pct 50) .met = .notMet := by decide +kernel
 -- s. 28(1)(c): "all or substantially all" still open.
-example : mannerUndetermined { assetDeal := true } = true := by decide
-example : mannerUndetermined { assetDeal := true, allOrSubstantiallyAll := .notMet } = false := by decide
+example : mannerUndetermined { assetDeal := true } = true := by decide +kernel
+example : mannerUndetermined { assetDeal := true, allOrSubstantiallyAll := .notMet } = false := by decide +kernel
 -- ss. 12, 15(b), 17(2)(b), 23(1).
-example : NetBenefit.notificationDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide
-example : NetBenefit.s15Deadline ⟨2026, 3, 2⟩ = ⟨2026, 4, 16⟩ := by decide
-example : NetBenefit.postClosingApplicationDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide
-example : NetBenefit.representationsDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide
-example : NetBenefit.representationsDeadline ⟨2026, 6, 1⟩ (some ⟨2026, 8, 3⟩) = ⟨2026, 8, 3⟩ := by decide
+example : NetBenefit.notificationDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide +kernel
+example : NetBenefit.s15Deadline ⟨2026, 3, 2⟩ = ⟨2026, 4, 16⟩ := by decide +kernel
+example : NetBenefit.postClosingApplicationDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide +kernel
+example : NetBenefit.representationsDeadline ⟨2026, 6, 1⟩ = ⟨2026, 7, 1⟩ := by decide +kernel
+example : NetBenefit.representationsDeadline ⟨2026, 6, 1⟩ (some ⟨2026, 8, 3⟩) = ⟨2026, 8, 3⟩ := by decide +kernel
 -- NSR Regulations ss. 3, 5.1.
 example : NationalSecurity.noOrderNoticeWindow (.notified ⟨2026, 3, 2⟩) none =
-    some (⟨2026, 4, 16⟩, ⟨2026, 4, 21⟩) := by decide
-example : NationalSecurity.extendedActionDeadline ⟨2026, 3, 2⟩ = ⟨2026, 4, 16⟩ := by decide
-example : NationalSecurity.extendedActionDeadline ⟨2026, 3, 2⟩ (some ⟨2026, 5, 1⟩) = ⟨2026, 5, 1⟩ := by decide
+    some (⟨2026, 4, 16⟩, ⟨2026, 4, 21⟩) := by decide +kernel
+example : NationalSecurity.extendedActionDeadline ⟨2026, 3, 2⟩ = ⟨2026, 4, 16⟩ := by decide +kernel
+example : NationalSecurity.extendedActionDeadline ⟨2026, 3, 2⟩ (some ⟨2026, 5, 1⟩) = ⟨2026, 5, 1⟩ := by decide +kernel
 
 end Tests.ICA
