@@ -1,10 +1,10 @@
 # Investment Canada Act — Part 2 of 2 (ss. 25.1 to 51 and Schedule)
 
-> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-11 the sections below were compared by script with the official XML (I-21.8.xml, last amended 2024-09-03), with no differences in words or punctuation. The README says what the comparison leaves out.
+> Unofficial copy of the Justice Laws consolidation current to 2026-12-07. On 2026-12-22 the sections below were compared by script with the official XML (I-21.8.xml, last amended 2026-12-01), with no differences in words or punctuation. The README says what the comparison leaves out.
 
 - Act: Investment Canada Act, R.S.C., 1985, c. 28 (1st Supp.) (Justice Laws code I-21.8)
 - Source: Justice Laws website. Act names that are links on the site are in italics; defined terms are in bold.
-- Current to 2026-11-29; last amended 2024-09-03
+- Current to 2026-12-07; last amended 2026-12-01
 - Pages and ranges:
   - ss. 25.1 to 25.4 (Part IV.1): https://laws-lois.justice.gc.ca/eng/acts/I-21.8/page-4.html (that page starts at s. 23.1; ss. 23.1 to 25 are in part 1)
   - ss. 25.5 to 28 (Part IV.1 continued; Part V Canadian Status Rules and Acquisition of Control Rules): https://laws-lois.justice.gc.ca/eng/acts/I-21.8/page-5.html
@@ -767,9 +767,11 @@ the Minister may send a demand to the non-Canadian, requiring the non-Canadian, 
 | *Agreement* within the meaning of section 2 of the *Comprehensive and Progressive Agreement for Trans-Pacific Partnership Implementation Act* | Article 1.3 of the *TPP* within the meaning of section 2 of the *Comprehensive and Progressive Agreement for Trans-Pacific Partnership Implementation Act* |
 | *Agreement* within the meaning of subsection 24(4) of this Act | Article 1.5 |
 | *Agreement* within the meaning of section 2 of the *Canada–Ukraine Free Trade Agreement Implementation Act, 2023* | Article 17.1 |
+| *Agreement* within the meaning of section 2 of the *Canada–Indonesia Comprehensive Economic Partnership Agreement Implementation Act* | Article 1.5 |
 
 - 2017, c. 6, s. 81;
 - 2018, c. 23, s. 19;
 - 2020, c. 1, s. 112;
 - 2020, c. 1, s. 113;
-- 2024, c. 3, s. 18.
+- 2024, c. 3, s. 18;
+- 2026, c. 8, s. 17.

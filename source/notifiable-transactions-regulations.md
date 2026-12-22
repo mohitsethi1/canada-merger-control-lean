@@ -1,6 +1,6 @@
 # Notifiable Transactions Regulations
 
-> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-11 the sections below were compared by script with the official XML (SOR-87-348.xml, last amended 2010-02-02), with no differences in words or punctuation. The README says what the comparison leaves out.
+> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-22 the sections below were compared by script with the official XML (SOR-87-348.xml, last amended 2010-02-02), with no differences in words or punctuation. The README says what the comparison leaves out.
 
 - Name: Notifiable Transactions Regulations
 - Citation: SOR/87-348 (made under the Competition Act)

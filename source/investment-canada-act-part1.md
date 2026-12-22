@@ -1,10 +1,10 @@
 # Investment Canada Act — Part 1 of 2 (ss. 1 to 25)
 
-> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-11 the sections below were compared by script with the official XML (I-21.8.xml, last amended 2024-09-03), with no differences in words or punctuation. The README says what the comparison leaves out.
+> Unofficial copy of the Justice Laws consolidation current to 2026-12-07. On 2026-12-22 the sections below were compared by script with the official XML (I-21.8.xml, last amended 2026-12-01), with no differences in words or punctuation. The README says what the comparison leaves out.
 
 - Act: Investment Canada Act, R.S.C., 1985, c. 28 (1st Supp.) (Justice Laws code I-21.8)
 - Source: Justice Laws website. Act names that are links on the site are in italics; defined terms are in bold.
-- Current to 2026-11-29; last amended 2024-09-03
+- Current to 2026-12-07; last amended 2026-12-01
 - Pages and ranges:
   - ss. 1 to 10 (Short Title; Purpose; Definitions; Part I; Part II): https://laws-lois.justice.gc.ca/eng/acts/I-21.8/page-1.html
   - ss. 11 to 14.11 (Part III; Part IV from s. 14): https://laws-lois.justice.gc.ca/eng/acts/I-21.8/page-2.html

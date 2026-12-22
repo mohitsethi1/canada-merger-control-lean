@@ -2,7 +2,7 @@
 
 - Justice Laws code: I-21.8
 - Index page: https://laws-lois.justice.gc.ca/eng/acts/I-21.8/
-- Current to 2026-11-29; last amended 2024-09-03
+- Current to 2026-12-07; last amended 2026-12-01
 - Official full text: https://laws-lois.justice.gc.ca/eng/acts/I-21.8/FullText.html (XML: https://laws-lois.justice.gc.ca/eng/XML/I-21.8.xml ; PDF: https://laws-lois.justice.gc.ca/PDF/I-21.8.pdf)
 - Amendments not in force: https://laws-lois.justice.gc.ca/eng/acts/I-21.8/nifnev.html
 

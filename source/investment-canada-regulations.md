@@ -1,6 +1,6 @@
 # Investment Canada Regulations
 
-> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-11 the sections below were compared by script with the official XML (SOR-85-611.xml, last amended 2020-07-01), with no differences in words or punctuation. The README says what the comparison leaves out.
+> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-22 the sections below were compared by script with the official XML (SOR-85-611.xml, last amended 2020-07-01), with no differences in words or punctuation. The README says what the comparison leaves out.
 
 - Name: Investment Canada Regulations
 - SOR: SOR/85-611 (P.C. 1985-2044, registered 1985-06-27)

@@ -1,6 +1,6 @@
 # National Security Review of Investments Regulations
 
-> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-11 the sections below were compared by script with the official XML (SOR-2009-271.xml, last amended 2022-08-02), with no differences in words or punctuation. The README says what the comparison leaves out.
+> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-22 the sections below were compared by script with the official XML (SOR-2009-271.xml, last amended 2022-08-02), with no differences in words or punctuation. The README says what the comparison leaves out.
 
 - Name: National Security Review of Investments Regulations
 - SOR: SOR/2009-271 (P.C. 2009-1596, registered 2009-09-17)

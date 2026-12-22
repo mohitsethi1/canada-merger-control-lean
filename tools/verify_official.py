@@ -1,9 +1,9 @@
 """Compare the statute texts in source/ with the official XML from Justice Laws.
 
 Usage: python3 tools/verify_official.py XML_DIR
-XML_DIR holds the official files as downloaded from
-https://laws-lois.justice.gc.ca/eng/XML/<code>.xml (see FILES below), plus
-I-21.xml, the Interpretation Act.
+XML_DIR holds the official files (see FILES below), plus I-21.xml, the
+Interpretation Act. The Department of Justice publishes them in eng/acts and
+eng/regulations at https://github.com/justicecanada/laws-lois-xml.
 
 For each section number in a source/ file, the words and punctuation of that
 section are compared with the same section in the official XML. Marginal
