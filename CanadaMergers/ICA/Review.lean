@@ -138,7 +138,9 @@ structure Case where
   /-- s. 10(2): exemptions from Part IV.1 (paragraphs (a)–(e)). Paragraphs
   (a), (c) and (d) repeat s. 10(1)(c), (f) and (h) word for word, so those
   flags turn Part IV.1 off by themselves. Set this for s. 10(2)(b) or (e),
-  which add a financial-institution approval condition to s. 10(1)(e), (j). -/
+  which add a financial-institution approval condition to s. 10(1)(e), (j).
+  Facts within s. 10(2)(b) or (e) are also within s. 10(1)(e) or (j), so this
+  flag alone gives `exempt`. -/
   s10_2 : Bool := false
   /-- s. 16(2)(a): the Minister has sent an undue-hardship notice -/
   hardshipNotice : Bool := false
@@ -232,9 +234,11 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
   if c.investor.canadian then
     { outcome := .notApplicable, partIV1Applies := false,
       notes := [⟨"s. 3, ss. 11, 14, 25.1", "Parts III, IV and IV.1 apply to investments by non-Canadians; check s. 26(2.11) and (3.1) for Part IV.1"⟩] }
-  else if !(c.s10.found.isEmpty) then
+  else if !(c.s10.found.isEmpty) || c.s10_2 then
     { outcome := .exempt, partIV1Applies := pIV1,
-      notes := c.s10.found ++ (if s10_2Same then [⟨"s. 10(2)", "the same facts also take the investment outside Part IV.1"⟩] else []) }
+      notes := c.s10.found ++
+        (if s10_2Same then [⟨"s. 10(2)", "the same facts also take the investment outside Part IV.1"⟩] else []) ++
+        (if c.s10_2 then [⟨"s. 10(2)(b), (e)", "outside Part IV.1; the same facts are within s. 10(1)(e) or (j), so the rest of the Act does not apply either"⟩] else []) }
   else if deemed && (match c.investment with | .acquireControl _ => true | _ => false) then
     { outcome := .notApplicable, partIV1Applies := pIV1,
       notes := [⟨"s. 26(3)", "deemed a Canadian for an investment described in s. 14(1): no notification or review"⟩,
@@ -267,7 +271,7 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
         let closing : List Note :=
           if m == .dII then [⟨"s. 16(2)(b), s. 17(2)(b)", "indirect acquisition: may be implemented first; application within 30 days after"⟩]
           else if c.hardshipNotice then [⟨"s. 16(2)(a), s. 17(2)(b)", "hardship notice: may be implemented first; application within 30 days after"⟩]
-          else [⟨"s. 16(1)", "may not be implemented until net benefit is decided"⟩]
+          else [⟨"s. 16(1)", "may not be implemented unless the Minister is satisfied, or is deemed to be satisfied, that it is likely to be of net benefit to Canada"⟩]
         { outcome := .reviewable, preClosingBar := bar, partIV1Applies := pIV1,
           threshold := some (cite, amt),
           notes := warn ++ [⟨cite, s!"reviewable: value at or above {amt}"⟩] ++ closing }
@@ -291,6 +295,9 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
 def checkForYear (c : Case) (year : Nat) : Result :=
   match annualAmounts year with
   | some a => check c a
-  | none => { outcome := .needsInput s!"annual amounts for {year} (not included in this library)" }
+  | none =>
+    -- Whether Part IV.1 applies does not depend on the annual amounts.
+    { outcome := .needsInput s!"annual amounts for {year} (not included in this library)",
+      partIV1Applies := (check c { wto := 0, wtoSOE := 0, tradeAgreement := 0 }).partIV1Applies }
 
 end CanadaMergers.ICA

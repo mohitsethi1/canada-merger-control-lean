@@ -81,9 +81,11 @@ def enterpriseValuePublic (i : PublicInput) : CAD :=
   marketCapitalization i + i.nonOperatingLiabilities - i.cash
 
 /-- s. 2 "trading period": the most recent 20 days of trading before the first
-day of the month immediately preceding the month of filing (or of
-implementation). This returns that first day; the trading period is the 20
-trading days before it. -/
+day of the month immediately preceding (a) the month in which the complete
+notice or complete application is filed, if it is filed before implementation,
+or (b) in all other cases, the month of implementation. Enter the date that
+applies. This returns that first day; the trading period is the 20 trading days
+before it. -/
 def tradingPeriodCutoff (filingOrImplementation : Date) : Date :=
   if filingOrImplementation.m == 1 then (⟨filingOrImplementation.y - 1, 12, 1⟩ : Date)
   else (⟨filingOrImplementation.y, filingOrImplementation.m - 1, 1⟩ : Date)
@@ -91,7 +93,8 @@ def tradingPeriodCutoff (filingOrImplementation : Date) : Date :=
 /-! ## s. 3.4 — entity not publicly traded -/
 
 structure PrivateInput where
-  /-- whether 100% of the voting interests are acquired -/
+  /-- s. 3.4(2): whether the non-Canadian itself is acquiring 100% of the voting
+  interests. False if other investors are buying some of them. -/
   acquiringAll : Bool
   /-- s. 3.4(2)(a), (2)(b)(i): consideration payable by the non-Canadian, per the
   transaction documents -/

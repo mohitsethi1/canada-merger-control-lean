@@ -102,7 +102,8 @@ example : (check cfg2026 jvExempt).notifiable = false := by decide +kernel
 /-- s. 123.1: administrative monetary penalty up to $10,000 a day. -/
 example : maxAMP 30 = 300000 := by decide +kernel
 
-/-- s. 119: a notice lapses one year after it is given. -/
+/-- s. 119: a filing lapses one year after the notice is given and the
+information supplied. -/
 example : noticeStillEffective ⟨2026, 3, 1⟩ ⟨2027, 3, 1⟩ = true := by decide +kernel
 example : noticeStillEffective ⟨2026, 3, 1⟩ ⟨2027, 3, 2⟩ = false := by decide +kernel
 
@@ -127,6 +128,10 @@ example : affiliatedPartIX group 5 6 = false := by decide +kernel
 -- ... but it does for s. 113.
 example : affiliatedS113 group 5 6 = true := by decide +kernel
 example : affiliatedPartIX group 2 5 = false := by decide +kernel
+-- s. 108(2) covers two entities both controlled by the Crown (5 and 6), not the
+-- Crown and a corporation it controls (4 and 5).
+example : affiliatedPartIX group 4 5 = true := by decide +kernel
+example : affiliatesOf group 5 = [4] := by decide +kernel
 
 /-! ## Waiting period (ss. 108(3)–(4), 114(2), 123) -/
 
@@ -173,5 +178,11 @@ example : NTR.referenceDate none .other ⟨2026, 7, 31⟩ = ⟨2026, 7, 1⟩ := 
 -- ss. 6–7: audited statements to a period end no more than 15 months before.
 example : NTR.auditedStatementsUsable ⟨2025, 12, 31⟩ ⟨2026, 7, 1⟩ = true := by decide +kernel
 example : NTR.auditedStatementsUsable ⟨2025, 3, 31⟩ ⟨2026, 7, 1⟩ = false := by decide +kernel
+-- ss. 12(1)(b), 13(1)(b): within three months before July 1, 2026 is April 1 to
+-- June 30.
+example : NTR.booksDateUsable ⟨2026, 7, 1⟩ ⟨2026, 7, 1⟩ = false := by decide +kernel
+example : NTR.booksDateUsable ⟨2026, 6, 30⟩ ⟨2026, 7, 1⟩ = true := by decide +kernel
+example : NTR.booksDateUsable ⟨2026, 4, 1⟩ ⟨2026, 7, 1⟩ = true := by decide +kernel
+example : NTR.booksDateUsable ⟨2026, 3, 31⟩ ⟨2026, 7, 1⟩ = false := by decide +kernel
 
 end Tests.PartIX

@@ -25,5 +25,7 @@ example : (⟨2024, 2, 29⟩ : Date).addYears 1 = ⟨2025, 2, 28⟩ := by decide
 
 -- Months back (used for the 15-month audited-statement window).
 example : (⟨2026, 6, 30⟩ : Date).subMonths 15 = ⟨2025, 3, 30⟩ := by decide
+-- Interpretation Act s. 28(c): February 2025 has no 31st, so its last day.
+example : (⟨2026, 5, 31⟩ : Date).subMonths 15 = ⟨2025, 2, 28⟩ := by decide
 
 end Tests.Dates

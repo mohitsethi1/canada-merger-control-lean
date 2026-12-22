@@ -55,8 +55,12 @@ structure AcquisitionFacts where
   /-- control of a corporation incorporated outside Canada that controls the
   entity in Canada is acquired -/
   acquiresForeignParentCorporation : Bool := false
-  /-- s. 28(1)(b): no acquisition of control of any corporation -/
-  acquiresAnyCorporation : Bool := true
+  /-- s. 28(1)(b): control of some corporation is acquired. By default this is
+  true if the acquired entity is a corporation, if it controls another entity
+  that carries on the business (assumed to be a corporation), or if a foreign
+  parent corporation is acquired. Set it to false if no corporation is acquired. -/
+  acquiresAnyCorporation : Bool :=
+    acquiredEntityIsCorporation || !acquiredEntityCarriesOnBusiness || acquiresForeignParentCorporation
   deriving Repr
 
 /-- Returns the manner, or `none` when the facts are not one of the s. 28(1)
@@ -72,10 +76,15 @@ def mannerOf (f : AcquisitionFacts) : Option Manner :=
   else if f.acquiredEntityCarriesOnBusiness && f.acquiredEntityIsCorporation &&
           f.acquiredEntityIncorporatedInCanada then some .a
   else if !f.acquiresAnyCorporation then some .b
-  else if f.acquiresForeignParentCorporation then some .dII
-  else if f.acquiredEntityCarriesOnBusiness && f.acquiredEntityIsCorporation then none
-    -- incorporated outside Canada and carrying on the business itself: not
-    -- within (a), (b) or (d)
+  else if f.acquiresForeignParentCorporation ||
+          (!f.acquiredEntityCarriesOnBusiness && f.acquiredEntityIsCorporation &&
+            !f.acquiredEntityIncorporatedInCanada) then some .dII
+    -- the second case: the acquired entity is itself a corporation incorporated
+    -- outside Canada that controls the entity carrying on the business
+  else if f.acquiredEntityCarriesOnBusiness then none
+    -- carries on the business itself, and is either a corporation incorporated
+    -- outside Canada or a non-corporate entity acquired together with control of
+    -- a corporation: not within (a), (b) or (d)
   else some .dI
 
 /-- True when `mannerOf` cannot answer yet: an asset deal with the "all or
@@ -122,11 +131,18 @@ def acquiresControl (kind : EntityKind) (acquired : Share)
       if notControlledInFact == .met then .notMet else .met
     else .notMet                                            -- s. 28(3)(d)
 
-/-- Which provision of s. 28(3) applied, for the report. -/
-def acquiresControlCite (kind : EntityKind) (acquired : Share) : String :=
-  if acquired.isMajority then "s. 28(3)(a): deemed acquisition of control"
-  else if kind != .corporation then "s. 28(3)(b): deemed not an acquisition of control"
-  else if acquired.geFrac 1 3 then "s. 28(3)(c): presumed acquisition of control unless not controlled in fact"
-  else "s. 28(3)(d): deemed not an acquisition of control"
+/-- Which provision applied, for the report. Pass the same `ministerial` value
+as for `acquiresControl`: s. 28(3) is subject to s. 28(4) to (5), (6.1) and
+(6.2). -/
+def acquiresControlCite (kind : EntityKind) (acquired : Share)
+    (ministerial : Option Bool := none) : String :=
+  match ministerial with
+  | some true => "s. 28(4) to (5), (6.1), (6.2): determined or declared to be an acquisition of control"
+  | some false => "s. 28(4) to (5), (6.1), (6.2): determined or declared not to be an acquisition of control"
+  | none =>
+    if acquired.isMajority then "s. 28(3)(a): deemed acquisition of control"
+    else if kind != .corporation then "s. 28(3)(b): deemed not an acquisition of control"
+    else if acquired.geFrac 1 3 then "s. 28(3)(c): presumed acquisition of control unless not controlled in fact"
+    else "s. 28(3)(d): deemed not an acquisition of control"
 
 end CanadaMergers.ICA

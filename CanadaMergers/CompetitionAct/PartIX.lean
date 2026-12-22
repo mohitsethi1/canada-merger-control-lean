@@ -314,7 +314,10 @@ def exemptionsFound (d : Deal) : List Note :=
     (e.financeMinisterCertificate, ⟨"s. 113(a.1)", "Minister of Finance public-interest certificate under s. 94(b)"⟩),
     (e.arcIssued, ⟨"s. 113(b)", "advance ruling certificate issued under s. 102"⟩),
     (e.waiverWithinPriorYear, ⟨"s. 113(c)", "notification waived within the preceding year after an ARC request"⟩),
-    (e.assetSecuritization, ⟨"s. 113(d); NTR s. 15", "asset securitization transaction"⟩)
+    -- NTR s. 15 exempts only "an acquisition". s. 114(1) lists acquisitions
+    -- (para. (a)) apart from amalgamations (para. (b)) and the forming of a
+    -- combination (para. (c)). The acquisitions are the ones s. 111 reaches.
+    (s111 && e.assetSecuritization, ⟨"s. 113(d); NTR s. 15", "asset securitization transaction"⟩)
   ]
   (items.filter (fun p => p.1)).map (fun p => p.2)
 
@@ -388,18 +391,18 @@ def check (cfg : Config) (d : Deal) : Result :=
 
 /-! ## After notification -/
 
-/-- s. 119: a notice lapses if the transaction is not completed within one year
-after it (or a longer period the Commissioner specifies); s. 114 then applies
-as if no notice had been given. Returns true if the notice still covers a
-completion on `completion`. The one-year date is moved to the next day that
-is not a holiday (s. 108(3), Interpretation Act s. 26); pass your holidays in
-`cal`. -/
-def noticeStillEffective (noticeGiven completion : Date) (longerUntil : Option Date := none)
+/-- s. 119: a filing lapses if the transaction is not completed within one year
+after the notice is given and the information supplied (or a longer period the
+Commissioner specifies); s. 114 then applies as if no notice had been given or
+information supplied. `noticeAndInfoGiven` is the day by which both had been
+done: if the information came after the notice, enter the day the information
+was supplied. Returns true if the filing still covers a completion on
+`completion`. The last day of either period is moved to the next day that is not
+a holiday (s. 108(3), Interpretation Act s. 26); pass your holidays in `cal`. -/
+def noticeStillEffective (noticeAndInfoGiven completion : Date) (longerUntil : Option Date := none)
     (cal : Waiting.Calendar := {}) : Bool :=
-  let limit := match longerUntil with
-    | some d => d
-    | none => Waiting.firstNonHolidayFrom cal (noticeGiven.addYears 1)
-  completion.le limit
+  let limit := longerUntil.getD (noticeAndInfoGiven.addYears 1)
+  completion.le (Waiting.firstNonHolidayFrom cal limit)
 
 /-- s. 123.1(1)(d): the maximum administrative monetary penalty for completing
 before the waiting period ends, $10,000 for each day of non-compliance. -/

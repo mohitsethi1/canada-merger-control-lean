@@ -57,6 +57,16 @@ example : (check (cultural (4 * million)) y2026).s15Possible = true := by decide
 -- apply, but the notice under Part III is still required.
 example : (check { cultural (6 * million) with s10_1_1 := true } y2026).s15Possible = false := by decide +kernel
 example : isOutcome (check { cultural (6 * million) with s10_1_1 := true } y2026) .notifiable = true := by decide +kernel
+-- s. 10(2)(b) and (e) repeat s. 10(1)(e) and (j) with an added condition, so the
+-- flag alone means the whole Act does not apply.
+example : isOutcome (check { usDirect (2500 * million) with s10_2 := true } y2026) .exempt = true := by decide +kernel
+example : (check { usDirect (2500 * million) with s10_2 := true } y2026).preClosingBar = false := by decide +kernel
+example : (check { usDirect (2500 * million) with s10_2 := true } y2026).partIV1Applies = false := by decide +kernel
+-- A year with no amounts: Part IV.1 still does not apply to a Crown business
+-- (s. 10(2)(c)) or to a Canadian investor (s. 25.1).
+example : (checkForYear { usDirect (1000 * million) with s10 := { f_crown := true } } 2027).partIV1Applies = false := by decide +kernel
+example : (checkForYear { usDirect (1000 * million) with investor := { canadian := true } } 2027).partIV1Applies = false := by decide +kernel
+example : (checkForYear (usDirect (1000 * million)) 2027).partIV1Applies = true := by decide +kernel
 
 /-- Indirect acquisition (s. 28(1)(d)(ii)) by a WTO investor: not reviewable
 (s. 14.1(4)); notifiable. -/
@@ -117,6 +127,19 @@ example : mannerOf { assetDeal := true, allOrSubstantiallyAll := .met } = some .
 example : mannerOf { acquiredEntityIncorporatedInCanada := false } = none := by decide +kernel
 -- A Canadian holding corporation that controls the operating company: (d)(i).
 example : mannerOf { acquiredEntityCarriesOnBusiness := false } = some .dI := by decide +kernel
+-- A corporation incorporated outside Canada that controls the operating
+-- company: (d)(ii), even if the foreign-parent flag is not set.
+example : mannerOf { acquiredEntityCarriesOnBusiness := false, acquiredEntityIncorporatedInCanada := false } = some .dII := by decide +kernel
+-- A partnership that carries on the business itself: (b)(i).
+example : mannerOf { acquiredEntityIsCorporation := false } = some .b := by decide +kernel
+-- The same, where control of a corporation is also acquired: not (b), and not
+-- (d), because the partnership carries on the business itself.
+example : mannerOf { acquiredEntityIsCorporation := false, acquiresAnyCorporation := true } = none := by decide +kernel
+-- A partnership that controls a Canadian operating corporation: (d)(i).
+example : mannerOf { acquiredEntityIsCorporation := false, acquiredEntityCarriesOnBusiness := false } = some .dI := by decide +kernel
+-- A determination under s. 28(6.1) displaces s. 28(3), in the citation too.
+example : acquiresControlCite .corporation (Share.pct 25) (some true) = "s. 28(4) to (5), (6.1), (6.2): determined or declared to be an acquisition of control" := by decide +kernel
+example : acquiresControlCite .corporation (Share.pct 25) = "s. 28(3)(d): deemed not an acquisition of control" := by decide +kernel
 
 /-! ## Canadian status (s. 26) -/
 
@@ -170,6 +193,8 @@ example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { notice := s
     = ⟨2026, 7, 31⟩ := by decide +kernel
 -- s. 21(9): deemed satisfied once the period passes with no notice.
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 4, 17⟩ } = .deemedSatisfied := by decide +kernel
+-- A s. 22 notice sent after the 45 days does not prevent that.
+example : decision { timeline := { certified := ⟨2026, 3, 2⟩, s22Notice := some ⟨2026, 5, 1⟩ }, asOf := ⟨2026, 5, 15⟩ } = .deemedSatisfied := by decide +kernel
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 4, 16⟩ } = .pending := by decide +kernel
 example : decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 6, 1⟩, s23Notice := some ⟨2026, 4, 10⟩, s23Result := some false } = .notSatisfied := by decide +kernel
 example : deemedCompleteAfter ⟨2026, 3, 2⟩ = ⟨2026, 3, 17⟩ := by decide +kernel

@@ -48,7 +48,9 @@ def transactionSizeThreshold (year : Nat) : Option CAD :=
 /-- Filing fee for a notification or an ARC request from 1 April 2026:
 $90,198.19 (Competition Bureau news release, 27 March 2026). Stored in cents.
 The fee is set outside the Act and regulations copied here; it is
-recorded for reference only. -/
+recorded for reference only. On 3 December 2026 the Bureau proposed replacing
+it from 1 April 2027 with $50,000 (non-complex) and $160,000 (complex); that
+is not in force. -/
 def filingFeeCentsFromApril2026 : Nat := 9019819
 
 end CanadaMergers.CompetitionAct

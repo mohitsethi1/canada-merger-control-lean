@@ -6,7 +6,8 @@ import CanadaMergers.Common.Basic
 A proleptic Gregorian calendar date with conversion to and from a day count,
 so that statutory periods ("30 days after the day on which ...") can be
 computed exactly. The conversion uses the standard civil-from-days
-algorithm. This file states no rule of law.
+algorithm. The month and year helpers (`subMonths`, `addYears`) follow
+Interpretation Act ss. 28 and 37(1).
 -/
 
 namespace CanadaMergers
@@ -55,8 +56,8 @@ def daysInMonth (y m : Nat) : Nat :=
   if m == 2 then (if y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) then 29 else 28)
   else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
 
-/-- The same day `n` months earlier, clamped to the end of a shorter month
-(a calendar convention, not a statutory rule). -/
+/-- The same day `n` months earlier or, if that month has no such day, its last
+day (Interpretation Act s. 28(c)). -/
 def subMonths (x : Date) (n : Nat) : Date :=
   let total := x.y * 12 + (x.m - 1) - n
   let y := total / 12
@@ -76,8 +77,9 @@ def lt (a b : Date) : Bool := a.toDays < b.toDays
 def isLeap (y : Nat) : Bool := y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
 
 /-- The same calendar day `n` years later. A 29 February start moves to
-28 February in a non-leap year. This is a calendar convention, not a
-statutory rule; check the Interpretation Act for a period that turns on it. -/
+28 February in a non-leap year: a year is twelve consecutive months
+(Interpretation Act s. 37(1)), and where the last month has no day of the same
+number the period ends on its last day (s. 28(c)). -/
 def addYears (x : Date) (n : Nat) : Date :=
   let y := x.y + n
   if x.m == 2 && x.d == 29 && !isLeap y then ⟨y, 2, 28⟩ else ⟨y, x.m, x.d⟩

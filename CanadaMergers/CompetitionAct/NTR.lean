@@ -54,9 +54,10 @@ def auditedStatementsUsable (periodEnd referenceDate : Date) : Bool :=
 /-- ss. 12(1)(b), 13(1)(b): where the figures cannot reasonably be determined
 from audited statements, the person's books may be used as of a date (or for
 an annual period ending on a day) within three months before the reference
-date. -/
+date. The reference date itself is not counted (Interpretation Act
+s. 28(b)). -/
 def booksDateUsable (asOf referenceDate : Date) : Bool :=
-  (referenceDate.subMonths 3).le asOf && asOf.le referenceDate
+  (referenceDate.subMonths 3).le asOf && asOf.lt referenceDate
 
 /-! ## Assets, s. 4 -/
 

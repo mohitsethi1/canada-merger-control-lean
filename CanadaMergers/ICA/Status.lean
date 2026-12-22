@@ -186,8 +186,10 @@ structure InvestorProfile where
   /-- s. 26(3): a publicly traded Canadian corporation that the Minister has
   notified is deemed a Canadian "for the purpose of making any investment
   described in subsection 14(1)", except one in a prescribed cultural
-  activity. The deeming does not apply for Part IV.1 (s. 26(3.1)) or to the
-  establishment of a new business. -/
+  activity. The deeming lasts only while the material facts stay substantially
+  unchanged, and for no more than two years from the notification (s. 26(5)),
+  so do not set this after that. It does not apply for Part IV.1 (s. 26(3.1))
+  or to the establishment of a new business. -/
   deemedCanadianS26_3 : Bool := false
   /-- s. 14.1(6) "WTO investor" -/
   wto : Bool := false

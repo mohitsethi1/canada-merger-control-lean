@@ -99,12 +99,16 @@ capture that, so check that case by hand.
 
 `ignoreCrown := true` applies s. 108(2): for Part IX (except s. 113), entities
 are not affiliated by reason only that both are controlled by Her Majesty in
-right of Canada or a province. -/
+right of Canada or a province. It does not remove the link between Her Majesty
+and an entity she controls, because that link does not depend on both being
+controlled by her. This treats Her Majesty as an "entity or individual", as
+ss. 2(4)(a) and 108(2) presuppose; the s. 2(1) definition of "entity" does not
+name her. -/
 def affiliated (g : Group) (a b : Nat) (ignoreCrown : Bool := false) : Bool :=
   if a == b then false else
   let ca := controlChain g defaultFuel a
   let cb := controlChain g defaultFuel b
-  ca.any (fun x => cb.contains x && !(ignoreCrown && isCrownId g x))
+  ca.any (fun x => cb.contains x && !(ignoreCrown && isCrownId g x && x != a && x != b))
 
 /-- Affiliation as used in Part IX other than s. 113 (s. 108(2)). -/
 def affiliatedPartIX (g : Group) (a b : Nat) : Bool := affiliated g a b true

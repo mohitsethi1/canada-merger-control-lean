@@ -177,8 +177,9 @@ structure S95Facts where
   wouldNotOtherwiseHappen : Finding := .undetermined
   /-- s. 95(1)(b): no change in control over any party -/
   noChangeOfControl : Bool := false
-  /-- s. 95(1)(c): written agreement imposing an obligation to contribute
-  assets and governing a continuing relationship -/
+  /-- s. 95(1)(c): all the persons who formed the combination are parties to a
+  written agreement that imposes on one or more of them an obligation to
+  contribute assets and governs a continuing relationship between them -/
   writtenAgreement : Bool := false
   /-- s. 95(1)(d): agreement restricts activities and terminates on completion
   of the project or program -/
@@ -209,9 +210,12 @@ def limitationDeadline (substantialCompletion : Date) (arcRequestedOrNotified : 
 
 /-- s. 103: after an ARC, the Commissioner shall not apply under s. 92 solely
 on the basis of the same or substantially the same information, if the
-transaction is substantially completed within one year after the ARC. -/
+transaction is substantially completed within one year after the ARC. A
+transaction completed before the ARC was issued is not covered. The dates carry
+no time of day, so completion on the day of the ARC is taken to be after it. -/
 def arcProtects (arcIssued substantialCompletion : Date) (newInformation : Bool) : Bool :=
-  substantialCompletion.le (arcIssued.addYears 1) && !newInformation
+  arcIssued.le substantialCompletion &&
+    substantialCompletion.le (arcIssued.addYears 1) && !newInformation
 
 /-! ## s. 100 — interim orders before an application -/
 
@@ -247,31 +251,45 @@ structure Section92Facts where
   slpcInput : SLPCInput
   s94 : S94Facts := {}
   s95 : S95Facts := {}
-  /-- s. 98: proceedings under s. 45 or 49, or an order under s. 79 or 90.1,
-  on the same or substantially the same facts -/
+  /-- s. 98: against the same person the s. 92 application is against,
+  proceedings have been commenced under s. 45 or 49, or an order has been made
+  under s. 79 or 90.1, on the same or substantially the same facts. Proceedings
+  or an order against someone else do not count. -/
   s98Bar : Bool := false
   /-- s. 97 / s. 103 timing -/
   substantialCompletion : Option Date := none
+  /-- s. 97(a): an ARC was requested under s. 102 or the merger was notified
+  under s. 114. An ARC date in `arcIssuedOn` counts as a request. -/
   arcRequestedOrNotified : Bool := false
   arcIssuedOn : Option Date := none
   arcNewInformation : Bool := false
+  /-- s. 97: day of the s. 92 application. If the merger is completed and this is
+  left out, the limitation period cannot be checked, so the answer is never
+  `.met`. -/
   applicationDate : Option Date := none
   deriving Repr
 
 /-- Whether the Tribunal may make an order under s. 92, given the inputs.
 `.met` means an order is available; it remains a remedy in the Tribunal's
-discretion ("the Tribunal may"). -/
+discretion ("the Tribunal may"). `.undetermined` means something it turns on
+is still open: the merger or competition findings, s. 95(1)(a) or (e), or the
+application date for a completed merger (s. 97). -/
 def orderAvailable (f : Section92Facts) : Finding :=
+  -- A certificate that was issued was requested, so s. 97(a) applies.
+  let oneYearLimit := f.arcRequestedOrNotified || f.arcIssuedOn.isSome
   let timeBarred := match f.substantialCompletion, f.applicationDate with
-    | some c, some a => !(a.le (limitationDeadline c f.arcRequestedOrNotified))
+    | some c, some a => !(a.le (limitationDeadline c oneYearLimit))
     | _, _ => false
+  -- Completed, but no application date given: s. 97 cannot be checked.
+  let timeUnknown := f.substantialCompletion.isSome && f.applicationDate.isNone
   let arcBar := match f.arcIssuedOn, f.substantialCompletion with
     | some arc, some c => arcProtects arc c f.arcNewInformation
     | _, _ => false
+  let s95 := s95Applies f.s95
   if s94Applies f.s94 || f.s98Bar || timeBarred || arcBar then .notMet
-  else if s95Applies f.s95 == .met then .notMet
+  else if s95 == .met then .notMet
   else match isMerger f.merger, slpc f.slpcInput with
-    | .met, .met => .met
+    | .met, .met => if s95 == .undetermined || timeUnknown then .undetermined else .met
     | .notMet, _ => .notMet
     | _, .notMet => .notMet
     | _, _ => .undetermined

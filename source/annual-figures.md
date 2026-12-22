@@ -84,6 +84,8 @@ URL: https://www.canada.ca/en/competition-bureau/news/2026/03/competition-bureau
 
 Corroborating: Competition Bureau Fees and Service Standards Handbook for Mergers and Merger-Related Matters (date modified 2026-04-01), https://competition-bureau.canada.ca/en/competition-bureau-fees-and-service-standards-handbook-mergers-and-merger-related-matters. Table 3 lists $90,198.19 for notifications and ARC requests. The amount appears only in the table, and the handbook says: "Note that the fee for notifications and ARC Requests is subject to an annual Consumer Price Index adjustment."
 
+Proposed change (not in force): on December 3, 2026 the Bureau opened a consultation on replacing the flat fee with $50,000 for a non-complex review and $160,000 for a complex review, expected to take effect April 1, 2027, subject to approval. Comments close January 15, 2027. https://competition-bureau.canada.ca/en/how-we-foster-competition/consultations/consultation-bureaus-proposal-update-filing-fees-merger-reviews
+
 Prior fee (April 1, 2025 to March 31, 2026): $88,690.45, per the 2026 release sentence above. The April 1, 2025 release (https://www.canada.ca/en/competition-bureau/news/2025/03/competition-bureau-announces-adjustment-to-merger-review-filing-fee-effective-april-1-2025.html) announced the 2025 adjustment.
 
 ---
@@ -96,7 +98,9 @@ Prior fee (April 1, 2025 to March 31, 2026): $88,690.45, per the 2026 release se
   https://ised-isde.canada.ca/site/investment-canada-act/en/investment-canada-act/guidelines/statement-regarding-investment-foreign-state-owned-enterprises
 - Guidelines—Investment by state-owned enterprises—Net benefit assessment (section on the All Guidelines page)
   https://ised-isde.canada.ca/site/investment-canada-act/en/investment-canada-act/guidelines/all-guidelines#p2
-- Updated Guidelines on the National Security Review of Investments
+- Guidelines on the National Security Review of Investments (March 24, 2021; revised March 5, 2025; modified 2025-06-25)
+  https://ised-isde.canada.ca/site/investment-canada-act/en/investment-canada-act/guidelines/guidelines-national-security-review-investments
+- Statement announcing the March 5, 2025 update, titled "Updated Guidelines on the National Security Review of Investments"
   https://ised-isde.canada.ca/site/investment-canada-act/en/updated-guidelines-national-security-review-investments
 - Administrative Note on National Security Undertakings
   https://ised-isde.canada.ca/site/investment-canada-act/en/administrative-note-national-security-undertakings

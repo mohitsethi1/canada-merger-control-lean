@@ -56,6 +56,11 @@ def farmIn : Deal := { parties := big, tx := .combinationInterest t120 true (Sha
 example : (check cfg farmIn).notifiable = true := by decide +kernel
 example : (check cfg { farmIn with exemptions := { resourceEquityFarmIn := true } }).notifiable = false := by decide +kernel
 example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { resourceEquityFarmIn := true } }).notifiable = true := by decide +kernel
+-- NTR s. 15 (asset securitization) exempts an acquisition, not an amalgamation
+-- or the forming of a combination.
+example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { assetSecuritization := true } }).notifiable = false := by decide +kernel
+example : (check cfg { parties := big, tx := .combination t120 true, exemptions := { assetSecuritization := true } }).notifiable = true := by decide +kernel
+example : (check cfg { parties := big, tx := .amalgamation t120 true [{ assetsInCanada := 94 * million, revenues := 0 }, { assetsInCanada := 450 * million, revenues := 0 }], exemptions := { assetSecuritization := true } }).notifiable = true := by decide +kernel
 -- s. 113(a): a majority holder buying more is exempt, because all the parties
 -- are already affiliates.
 example : (check cfg { topUp with exemptions := { allPartiesAffiliates := true } }).notifiable = false := by decide +kernel
@@ -111,6 +116,13 @@ example : Waiting.hostileTargetDeadlineAdjusted {} ⟨2026, 12, 16⟩ = ⟨2026,
 -- Tuesday November 30 is not.
 example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2027, 11, 29⟩ = true := by decide +kernel
 example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2027, 11, 30⟩ = false := by decide +kernel
+-- Notice on June 1, 2026 and information on June 22, 2026: the year runs from
+-- June 22, when both had been done.
+example : noticeStillEffective (noticeAndInfoGiven := ⟨2026, 6, 22⟩) ⟨2027, 6, 15⟩ = true := by decide +kernel
+-- A longer period that ends on Saturday January 15, 2028 also runs to the
+-- Monday, but not to the Tuesday.
+example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2028, 1, 17⟩ (some ⟨2028, 1, 15⟩) = true := by decide +kernel
+example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2028, 1, 18⟩ (some ⟨2028, 1, 15⟩) = false := by decide +kernel
 
 /-! ## Malformed shares fail every test -/
 
@@ -187,12 +199,26 @@ example : (decisionDeadline agreed).2 = ⟨2026, 6, 30⟩ := by decide +kernel
 -- s. 22(3): a national security order still extends it. Order on May 20, 45
 -- days to July 4, then 30 more to August 3.
 example : (decisionDeadline { agreed with ns := { notice := some ⟨2026, 4, 14⟩, order := some ⟨2026, 5, 20⟩ } }).2 = ⟨2026, 8, 3⟩ := by decide +kernel
--- A national security notice after the 30 days, but within the agreed period,
--- is in time; one sent after the agreed period is not.
+-- s. 22(3) alone: a national security notice after the 30 days, but within the
+-- agreed period, extends the deadline; one sent after the agreed period does
+-- not. (Regulations s. 2(b) separately requires a s. 25.2(1) notice within 45
+-- days after the certified date, here April 16. `decisionDeadline` does not
+-- check that.)
 example : (decisionDeadline { agreed with ns := { notice := some ⟨2026, 5, 20⟩ } }).2 = ⟨2026, 8, 3⟩ := by decide +kernel
 example : (decisionDeadline { agreed with ns := { notice := some ⟨2026, 7, 1⟩ } }).2 = ⟨2026, 6, 30⟩ := by decide +kernel
 -- A further period agreed under s. 21(2) counts only if s. 21(2) applies.
 example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, nsAgreedEnd := some ⟨2026, 8, 31⟩, ns := { notice := some ⟨2026, 4, 1⟩ } }).2 = ⟨2026, 8, 31⟩ := by decide +kernel
 example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, nsAgreedEnd := some ⟨2026, 8, 31⟩ }).2 = ⟨2026, 4, 16⟩ := by decide +kernel
+-- s. 22(1): an extension notice sent after the 45 days (April 16) extends
+-- nothing, even with an agreed further period.
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, s22Notice := some ⟨2026, 5, 1⟩ }).2 = ⟨2026, 4, 16⟩ := by decide +kernel
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, s22Notice := some ⟨2026, 5, 1⟩, s22AgreedEnd := some ⟨2026, 6, 30⟩ }).2 = ⟨2026, 4, 16⟩ := by decide +kernel
+-- s. 21(6): with no s. 25.2(1) notice, an order extends the period only if it is
+-- made before the 45 days end.
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { order := some ⟨2026, 4, 20⟩ } }).2 = ⟨2026, 4, 16⟩ := by decide +kernel
+-- Order on April 10: 45 days to May 25, then 30 more to June 24.
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { order := some ⟨2026, 4, 10⟩ } }).2 = ⟨2026, 6, 24⟩ := by decide +kernel
+-- s. 22(3): the same test against the 30 days after a s. 22 notice (May 10).
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, s22Notice := some ⟨2026, 4, 10⟩, ns := { order := some ⟨2026, 5, 20⟩ } }).2 = ⟨2026, 5, 10⟩ := by decide +kernel
 
 end Tests.EdgeCasesICA

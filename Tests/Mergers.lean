@@ -50,6 +50,8 @@ example : limitationDeadline ⟨2026, 3, 31⟩ false = ⟨2029, 3, 31⟩ := by d
 example : arcProtects ⟨2026, 1, 15⟩ ⟨2026, 9, 1⟩ false = true := by decide
 example : arcProtects ⟨2026, 1, 15⟩ ⟨2027, 2, 1⟩ false = false := by decide
 example : arcProtects ⟨2026, 1, 15⟩ ⟨2026, 9, 1⟩ true = false := by decide
+-- Completed before the ARC was issued: not "within one year after" it.
+example : arcProtects ⟨2026, 6, 1⟩ ⟨2026, 5, 1⟩ false = false := by decide +kernel
 
 /-- s. 100: interim order durations. -/
 example : interimInquiryOrderMaxEnd ⟨2026, 5, 1⟩ = ⟨2026, 5, 31⟩ := by decide
@@ -69,6 +71,24 @@ example : orderAvailable facts = .met := by decide
 example : orderAvailable { facts with applicationDate := some ⟨2027, 4, 1⟩ } = .notMet := by decide
 -- s. 94(b): Minister of Finance certificate.
 example : orderAvailable { facts with s94 := { financeMinisterCertified := true } } = .notMet := by decide
+-- s. 95: while (a) and (e) are undecided, so is the answer; once both are met,
+-- no order can be made.
+def jointVenture : S95Facts :=
+  { isUnincorporatedProjectOrRAndD := true, noChangeOfControl := true, writtenAgreement := true, restrictedAndTerminates := true }
+example : orderAvailable { facts with s95 := jointVenture } = .undetermined := by decide +kernel
+example : orderAvailable { facts with s95 := { jointVenture with wouldNotOtherwiseHappen := .met, lesseningOnlyAsRequired := .met } } = .notMet := by decide +kernel
+-- s. 97: completed, but no application date given, so the limit cannot be
+-- checked. A proposed merger has no s. 97 limit yet.
+example : orderAvailable { facts with applicationDate := none } = .undetermined := by decide +kernel
+example : orderAvailable { facts with substantialCompletion := none, applicationDate := none } = .met := by decide +kernel
+-- s. 97(a): an ARC that was issued was requested, so the one-year limit applies
+-- (to September 1, 2027) even if `arcRequestedOrNotified` is left out.
+def arcFacts : Section92Facts :=
+  { facts with arcRequestedOrNotified := false, arcIssuedOn := some ⟨2026, 1, 15⟩, arcNewInformation := true, substantialCompletion := some ⟨2026, 9, 1⟩ }
+example : orderAvailable { arcFacts with applicationDate := some ⟨2028, 6, 1⟩ } = .notMet := by decide +kernel
+example : orderAvailable { arcFacts with applicationDate := some ⟨2027, 6, 1⟩ } = .met := by decide +kernel
+-- s. 103 does not bar the application if the merger was completed before the ARC.
+example : orderAvailable { facts with substantialCompletion := some ⟨2026, 5, 1⟩, arcIssuedOn := some ⟨2026, 6, 1⟩ } = .met := by decide +kernel
 
 -- The s. 93 factors are listed for reference (13 of them, including g.1–g.5).
 example : s93Factors.length = 13 := by decide

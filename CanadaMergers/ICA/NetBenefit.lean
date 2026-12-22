@@ -53,7 +53,11 @@ def deemedCompleteAfter (received : Date) : Date := received.addDays 15
 dates are optional. A s. 25.2(1) notice counts only if sent before the end of
 the 45-day period (s. 21(2), (3)) or, after a s. 22 notice, before the end of
 the 30-day period or any further period agreed under s. 22(1) (s. 22(3));
-`decisionDeadline` ignores one sent later. -/
+`decisionDeadline` ignores one sent later. With no s. 25.2(1) notice sent in
+that time, a s. 25.3(1) order counts only if made before the end of the same
+period (s. 21(6)–(8)). It does not check that a notice or order was also within
+its own prescribed period (Regulations ss. 2 and 4); see
+`NationalSecurity.noticeDeadline` and `NationalSecurity.orderDeadline`. -/
 structure NSEvents where
   /-- s. 25.2(1) notice sent -/
   notice : Option Date := none
@@ -74,7 +78,8 @@ structure NSEvents where
 structure Timeline where
   /-- s. 18(1) certified date -/
   certified : Date
-  /-- s. 22(1): extension notice sent within the 45 days -/
+  /-- s. 22(1): extension notice. It must be sent within the 45 days;
+  `decisionDeadline` ignores one sent later. -/
   s22Notice : Option Date := none
   /-- s. 22(1): end of any further period agreed after the s. 22(1) notice. Used
   only with `s22Notice`. -/
@@ -122,13 +127,17 @@ s. 23(1) notice has been sent. Returns the provision and the date. -/
 def decisionDeadline (t : Timeline) : String × Date :=
   -- The period before any national security extension. s. 22(3) puts the s. 22
   -- period, as extended by agreement, in place of the 45 days in s. 21(2)–(8).
-  let window : String × Date := match t.s22Notice, t.s22AgreedEnd with
+  -- s. 22(1): the extension notice must be sent within the 45 days. A later one
+  -- extends nothing (s. 21(9)).
+  let day45 := t.certified.addDays 45
+  let s22InTime := t.s22Notice.any (·.le day45)
+  let window : String × Date := match (if s22InTime then t.s22Notice else none), t.s22AgreedEnd with
     | some _, some a => ("s. 22(1), agreed further period", a)
     | some n, none => ("s. 22(1)", n.addDays 30)
-    | none, _ => ("s. 21(1)", t.certified.addDays 45)
-  let nsInTime := match t.ns.notice with
-    | some n => n.le window.2
-    | none => true
+    | none, _ => ("s. 21(1)", day45)
+  -- s. 21(2)–(5) need the s. 25.2(1) notice before the end of that period;
+  -- s. 21(6)–(8) need the s. 25.3(1) order before the end of it.
+  let nsInTime := t.ns.notice.any (·.le window.2) || t.ns.order.any (·.le window.2)
   match (if nsInTime then nsAdjusted t.ns else none) with
   | some r =>
     match t.nsAgreedEnd with
