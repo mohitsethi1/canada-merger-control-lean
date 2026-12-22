@@ -154,7 +154,6 @@ example : mannerOf { acquiredEntityIsCorporation := false } = some .b := by deci
 example : mannerOf { acquiredEntityIsCorporation := false, acquiresAnyCorporation := true } = none := by decide +kernel
 -- A partnership that controls a Canadian operating corporation: (d)(i).
 example : mannerOf { acquiredEntityIsCorporation := false, acquiredEntityCarriesOnBusiness := false } = some .dI := by decide +kernel
--- A determination under s. 28(6.1) displaces s. 28(3), in the citation too.
 
 /-! ## Canadian status (s. 26) -/
 
@@ -267,7 +266,7 @@ def indirectTA (ev : CAD) : Case :=
     values := { assetValue := 0, enterpriseValue := some ev } }
 example : isOutcome (checkForYear (indirectTA (2179 * million)) 2026) .reviewable = true := by decide +kernel
 example : isOutcome (checkForYear (indirectTA (2179 * million - 1)) 2026) .notifiable = true := by decide +kernel
--- s. 26(2.11): Canadian for Parts III and IV, not for Part IV.1.
+-- s. 26(2.11), as read in CHOICES.md, item 16: Canadian for Parts III and IV, not for Part IV.1.
 def canadianExceptIV1 : Case :=
   { investor := { canadian := true, notCanadianS26_2_11 := true }, investment := .acquireControl .a }
 example : isOutcome (checkForYear canadianExceptIV1 2026) .notApplicable = true := by decide +kernel

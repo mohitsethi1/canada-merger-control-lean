@@ -58,6 +58,4 @@ structure Note where
   text : String
   deriving Repr
 
-instance : ToString Note := ⟨fun n => s!"[{n.cite}] {n.text}"⟩
-
 end CanadaMergers

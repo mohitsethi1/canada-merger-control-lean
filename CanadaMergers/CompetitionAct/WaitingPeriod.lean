@@ -1,4 +1,3 @@
-import CanadaMergers.Common.Basic
 import CanadaMergers.Common.Date
 
 /-!

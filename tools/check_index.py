@@ -50,7 +50,8 @@ def field(body, name):
 
 def names(body, name):
     found = re.search(rf"\b{name} := \[(.*?)\]", body, re.S)
-    return re.findall(r"``([\w.]+)", found.group(1)) if found else []
+    act = "CompetitionAct" if field(body, "id").startswith(("CA-", "NTR-")) else "ICA"
+    return [f"CanadaMergers.{act}.{n}" for n in re.findall(r"``([\w.]+)", found.group(1))] if found else []
 
 
 def load():

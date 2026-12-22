@@ -7,7 +7,7 @@ Source: Competition Act, R.S.C. 1985, c. C-34, s. 2, current to 2026-11-29
 (source/competition-act-s2-and-part-VIII-mergers.md).
 
 You describe a corporate group as a list of members, each naming the entities
-or individuals that control it directly. The control tests of s. 2(4) are
+or individuals that control it (see `Node`). The control tests of s. 2(4) are
 provided as helpers so you can check each link; the affiliation rules of
 s. 2(2) are then applied to the whole chain.
 -/
@@ -46,13 +46,16 @@ def nonCorporationControlled (profitsShare assetsOnDissolutionShare : Share) : B
 /-! ## Groups and affiliation, s. 2(2)–(3) -/
 
 /-- A member of a corporate group. `controllers` are the ids of every entity or
-individual that controls this member directly under s. 2(4). There is usually one,
-but there can be more: under s. 2(4)(c), for example, one holder may be entitled
-to more than 50% of the profits and another to more than 50% of the assets on
-dissolution. Control through subsidiaries is worked out from these links. -/
+individual that controls this member under s. 2(4), counting what it holds through
+its subsidiaries (for example, 30% of the votes itself and 30% through a
+subsidiary). There is usually one, but there can be more: under s. 2(4)(c), for
+example, one holder may be entitled to more than 50% of the profits and another to
+more than 50% of the assets on dissolution. You can leave out one that controls
+this member only by controlling another controller listed here. List every
+individual and the Crown as a member too, with the flag below: an id that is not
+listed is treated as an ordinary entity. -/
 structure Node where
   id : Nat
-  name : String := ""
   controllers : List Nat := []
   /-- Her Majesty in right of Canada or a province (relevant to s. 108(2)). -/
   isCrown : Bool := false
@@ -94,7 +97,8 @@ def isSubsidiaryOf (g : Group) (a b : Nat) : Bool := !isIndividualId g b && cont
 both (para. (a)), or if each is affiliated with the same entity (para. (b)). So
 two entities are affiliated whenever a chain of control links, followed up or
 down, joins them. An individual is affiliated only with the entities that
-individual controls (para. (c)).
+individual controls (para. (c)). The code limits the Crown in the same way
+(CHOICES.md, item 4).
 
 `ignoreCrown := true` applies s. 108(2): for Part IX (except s. 113), entities
 are not affiliated by reason only that both are controlled by Her Majesty in

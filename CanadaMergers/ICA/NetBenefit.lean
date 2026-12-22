@@ -1,6 +1,4 @@
-import CanadaMergers.Common.Basic
 import CanadaMergers.Common.Date
-import CanadaMergers.Common.Judgment
 
 /-!
 # Investment Canada Act, Part IV — net benefit review timeline

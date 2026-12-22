@@ -1,4 +1,3 @@
-import CanadaMergers.Common.Basic
 import CanadaMergers.Common.Judgment
 
 /-!
@@ -170,8 +169,9 @@ inductive Person where
   local) or an agency of one -/
   | canadianGovernment
   /-- s. 3 "Canadian" (d): an entity, with the s. 26 result and any
-  determination under s. 26(2.1), (2.11) or (2.31) or declaration under
-  s. 26(2.2) or (2.32) -/
+  determination under s. 26(2.1) or (2.31) or declaration under s. 26(2.2) or
+  (2.32). Do not enter a determination under s. 26(2.11) here: set
+  `InvestorProfile.notCanadianS26_2_11` (CHOICES.md, item 16). -/
   | entity (controlled : Finding) (determinationOrDeclaration : Bool)
   /-- any other individual, government or agency -/
   | other

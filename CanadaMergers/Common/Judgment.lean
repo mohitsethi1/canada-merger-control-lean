@@ -1,5 +1,3 @@
-import CanadaMergers.Common.Basic
-
 /-!
 # Judgment inputs
 

@@ -25,7 +25,7 @@ The annual amounts built in are the s. 110 amount for 2021 and 2026 and the Inve
 
 Some tests are judgments, so the code takes the answer from you as *met*, *not met* or *undetermined* and applies the consequences. Examples are whether a merger lessens competition substantially, whether someone has control in fact, and whether the assets are "all or substantially all" of a business. It does not predict what the Commissioner, the Tribunal or the Minister will decide.
 
-Where the words of the Act don't settle a point, [`CHOICES.md`](CHOICES.md) says which reading the code takes. It also lists what is not modelled.
+Where the words of the Act don't settle a point, [`CHOICES.md`](CHOICES.md) and the notes in the index say which reading the code takes. `CHOICES.md` also lists what is not modelled.
 
 ## Use it
 

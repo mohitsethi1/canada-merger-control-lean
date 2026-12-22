@@ -1,7 +1,6 @@
 import CanadaMergers.Common.Basic
 import CanadaMergers.Common.Date
 import CanadaMergers.CompetitionAct.Thresholds
-import CanadaMergers.CompetitionAct.NTR
 import CanadaMergers.CompetitionAct.WaitingPeriod
 
 /-!

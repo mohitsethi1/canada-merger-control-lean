@@ -1,5 +1,3 @@
-import CanadaMergers.Common.Basic
-
 /-!
 # Calendar dates
 
@@ -19,11 +17,6 @@ structure Date where
   deriving Repr, DecidableEq, BEq
 
 namespace Date
-
-private def pad2 (n : Nat) : String :=
-  if n < 10 then "0" ++ toString n else toString n
-
-instance : ToString Date := ⟨fun x => s!"{x.y}-{pad2 x.m}-{pad2 x.d}"⟩
 
 /-- Days since 0000-03-01 (proleptic Gregorian). Requires `y ≥ 1`. -/
 def toDays (x : Date) : Nat :=

@@ -94,7 +94,6 @@ def official_sections(root):
 
 
 SEC_RE = re.compile(r"^\*\*(?:\\\*)?(\d+(?:\.\d+)*)( (?:to|and) [\d.]+)?\*\*")
-CITE_RE = re.compile(r"^\s*-\s*(R\.S\.|S\.C\.|SOR/|\d{4}, c\.|\d{4}, ch\.|C\.R\.C\.)")
 
 
 # Editorial matter added in the source/ copies, which is not statute text:
@@ -144,8 +143,7 @@ def md_sections(path):
                 cur, buf = (("~" + m.group(1)) if m.group(2) else m.group(1)), []
             if cur is None:
                 continue
-            if CITE_RE.match(line) or line.startswith("#") or line.strip() == "---" \
-                    or line.startswith("Marginal note:"):
+            if line.startswith("#"):
                 continue
             buf.append(line)
     if cur and cur not in secs:
@@ -160,9 +158,7 @@ def md_schedules(path):
     m = re.search(r"^##\s+SCHEDULE", text, re.I | re.M)
     if not m:
         return None
-    lines = [l for l in md_clean(text[m.start():], in_schedule=True).splitlines()
-             if not CITE_RE.match(l) and l.strip() != "---" and not l.startswith("Marginal note:")]
-    return "\n".join(l.lstrip("#") for l in lines)
+    return "\n".join(l.lstrip("#") for l in md_clean(text[m.start():], in_schedule=True).splitlines())
 
 
 NOT_SCHEDULE = ("RELATED PROVISIONS", "AMENDMENTS NOT IN FORCE")
@@ -186,7 +182,6 @@ def official_schedules(root):
 
 
 def tokens(s):
-    s = s.replace("Marginal note:", " ")
     s = re.sub(r"\[[^\]]*(Repealed|SOR/|R\.S\.|S\.C\.|\d{4}, c\.)[^\]]*\]", lambda m: " Repealed " if "Repealed" in m.group(0) else " ", s)
     s = s.replace("\\*", " ").replace("*", " ").replace("__", " ").replace("|", " ")
     s = re.sub(r"^\s*>", " ", s, flags=re.M)
@@ -199,7 +194,7 @@ def tokens(s):
     return re.findall(r"\d+(?:\.\d+)+|(?:[A-Za-z]\.){2,}|\b(?:c|ss?|ch|No|art|para)\.|[\w'’\-]+|[^\w\s]", s)
 
 
-def compare(label, mine, official, where):
+def compare(label, mine, official):
     a, b = tokens(mine), tokens(official)
     if a == b:
         return 0
@@ -248,13 +243,13 @@ def main(xml_dir):
                       f"last labels: {list(off)[-4:]})")
                 total += 1
                 continue
-            d = compare(label, txt, off[label], md)
+            d = compare(label, txt, off[label])
             total += d
             if d == 0:
                 print(f"  s. {label}: same")
         sch = md_schedules(md)
         if sch is not None:
-            d = compare("schedules", sch, official_schedules(roots[x]), md)
+            d = compare("schedules", sch, official_schedules(roots[x]))
             total += d
             if d == 0:
                 print("  schedules: same")
