@@ -190,9 +190,9 @@ structure DecisionInput where
   notice was sent, the Minister is already deemed satisfied, and a later notice
   only says so (s. 21(9), s. 22(4)). Enter a s. 23(3)(a) notice in `s23Result`. -/
   satisfiedNotice : Option Date := none
-  /-- s. 23(1) notice that the Minister is not satisfied. The code assumes it was
-  sent within the s. 21 or s. 22 period and does not check its date against the
-  deadline. One dated after `asOf` is ignored. -/
+  /-- s. 23(1) notice that the Minister is not satisfied. Like a satisfaction
+  notice, it counts only if sent by `asOf` and within the s. 21 or s. 22 period:
+  after that the Minister is already deemed satisfied (s. 21(9), s. 22(4)). -/
   s23Notice : Option Date := none
   /-- the s. 23(3) result once given: true for (a), false for (b) -/
   s23Result : Option Bool := none
@@ -204,7 +204,7 @@ def decision (i : DecisionInput) : Decision :=
   let deadline : Date := (decisionDeadline i.timeline).2
   let lastDay := deadline.lastDayS26 i.timeline.holidays
   if i.satisfiedNotice.any (fun n => n.le i.asOf && n.le lastDay) then .satisfied
-  else if i.s23Notice.any (fun n => n.le i.asOf) then
+  else if i.s23Notice.any (fun n => n.le i.asOf && n.le lastDay) then
     match i.s23Result with
     | some true => .satisfied
     | some false => .notSatisfied

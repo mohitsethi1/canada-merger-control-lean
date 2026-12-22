@@ -1,6 +1,6 @@
 # Competition Act, Part IX — Notifiable Transactions (ss. 108 to 124)
 
-> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-22 the sections below were compared by script with the official XML (C-34.xml, last amended 2026-03-26), with no differences in words or punctuation. The README says what the comparison leaves out.
+> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-22 the sections below were compared by script with the official XML (C-34.xml, last amended 2026-03-26), with no differences in words or punctuation. `tools/verify_official.py` says what the comparison leaves out.
 
 - Name: Competition Act
 - Citation: R.S.C., 1985, c. C-34, Part IX (Notifiable Transactions)

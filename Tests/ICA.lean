@@ -256,8 +256,33 @@ example : noticeDeadline (.partIV1Only none (some ⟨2026, 6, 1⟩)) = some ⟨2
 example : noticeDeadline (.partIV1Only (some ⟨2026, 7, 2⟩) (some ⟨2026, 6, 1⟩)) = some ⟨2026, 8, 16⟩ := by decide +kernel
 example : actionDeadline ⟨2026, 5, 25⟩ = ⟨2026, 7, 9⟩ := by decide +kernel
 example : gicOrderDeadline ⟨2026, 7, 9⟩ = ⟨2026, 7, 29⟩ := by decide +kernel
-example : mayImplement .noticeSent = false := by decide +kernel
+example : mayImplement .noticeReceived = false := by decide +kernel
 example : mayImplement .clearedAfterReview = true := by decide +kernel
+
+/-! ## Points settled by the words of the Act -/
+
+-- s. 14.11(2) sets one limit for s. 14(1)(c) and (d): no asset split needed.
+def indirectTA (ev : CAD) : Case :=
+  { investor := { tradeAgreement := true }, investment := .acquireControl .dII,
+    values := { assetValue := 0, enterpriseValue := some ev } }
+example : isOutcome (checkForYear (indirectTA (2179 * million)) 2026) .reviewable = true := by decide +kernel
+example : isOutcome (checkForYear (indirectTA (2179 * million - 1)) 2026) .notifiable = true := by decide +kernel
+-- s. 26(2.11): Canadian for Parts III and IV, not for Part IV.1.
+def canadianExceptIV1 : Case :=
+  { investor := { canadian := true, notCanadianS26_2_11 := true }, investment := .acquireControl .a }
+example : isOutcome (checkForYear canadianExceptIV1 2026) .notApplicable = true := by decide +kernel
+example : (checkForYear canadianExceptIV1 2026).partIV1Applies = true := by decide +kernel
+example : (checkForYear { canadianExceptIV1 with s10_2 := true } 2026).partIV1Applies = false := by decide +kernel
+-- s. 21(9): day 45 is April 16, 2026. A s. 23(1) notice that day counts; the next day is too late.
+example : NetBenefit.decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 5, 1⟩, s23Notice := some ⟨2026, 4, 16⟩ } = .pending := by decide +kernel
+example : NetBenefit.decision { timeline := { certified := ⟨2026, 3, 2⟩ }, asOf := ⟨2026, 5, 1⟩, s23Notice := some ⟨2026, 4, 17⟩ } = .deemedSatisfied := by decide +kernel
+-- s. 25.3(3): barred once the notice of the order is received.
+example : NationalSecurity.mayImplement .orderNoticeReceived = false := by decide
+
+-- NSR s. 4: certified March 2, 2026, so a s. 25.2(1) notice is due by April 16. One
+-- sent that day gives 45 more days for an order; one sent later changes nothing.
+example : NationalSecurity.orderDeadline (.notified ⟨2026, 3, 2⟩) (some ⟨2026, 4, 16⟩) = some ⟨2026, 5, 31⟩ := by decide +kernel
+example : NationalSecurity.orderDeadline (.notified ⟨2026, 3, 2⟩) (some ⟨2026, 8, 3⟩) = some ⟨2026, 4, 16⟩ := by decide +kernel
 
 /-! ## Rules tested on their own -/
 

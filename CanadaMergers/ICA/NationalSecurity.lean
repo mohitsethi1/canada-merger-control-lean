@@ -59,18 +59,21 @@ def noticeDeadline : Route → Option Date
 
 /-- Regulations s. 4: last day for an order under s. 25.3(1). If a s. 25.2(1)
 notice was sent, 45 days after it was sent (s. 4(a)); otherwise the same end
-as in s. 2 (s. 4(b)). -/
-def orderDeadline (r : Route) (noticeSent : Option Date) : Option Date :=
+as in s. 2 (s. 4(b)). A s. 25.2(1) notice has to be sent within the s. 2 period,
+so one sent later changes nothing. `holidays` are for Interpretation Act s. 26. -/
+def orderDeadline (r : Route) (noticeSent : Option Date) (holidays : List Date := []) : Option Date :=
+  let inTime (n : Date) : Bool := match noticeDeadline r with
+    | some last => n.le (last.lastDayS26 holidays)
+    | none => true
   match noticeSent with
-  | some n => some (n.addDays 45)
+  | some n => if inTime n then some (n.addDays 45) else noticeDeadline r
   | none => noticeDeadline r
 
 /-- Regulations s. 3: the period for a s. 25.2(4) notice (no order) begins when
 the s. 4 period expires and ends five days later. Returns (start, end). -/
-def noOrderNoticeWindow (r : Route) (noticeSent : Option Date) : Option (Date × Date) :=
-  match orderDeadline r noticeSent with
-  | some e => some (e, e.addDays 5)
-  | none => none
+def noOrderNoticeWindow (r : Route) (noticeSent : Option Date) (holidays : List Date := []) :
+    Option (Date × Date) :=
+  (orderDeadline r noticeSent holidays).map (fun e => (e, e.addDays 5))
 
 /-- Regulations s. 5: ministerial action under s. 25.3(6) within 45 days after
 the order for further review is made. -/
@@ -88,11 +91,15 @@ def extendedActionDeadline (extensionNoticeSent : Date) (agreed : Option Date :=
 after the referral. -/
 def gicOrderDeadline (referred : Date) : Date := referred.addDays 20
 
-/-- Where the review stands, for s. 25.2(2) and s. 25.3(3). -/
+/-- Where the review stands, for s. 25.2(2) and s. 25.3(3), for an investment not
+yet implemented. The bar starts when the non-Canadian receives the notice, not
+when it is sent. -/
 inductive Stage where
   | noNotice
-  | noticeSent
-  | orderMade
+  /-- s. 25.2(1) notice received -/
+  | noticeReceived
+  /-- s. 25.3(2) notice of a s. 25.3(1) order received -/
+  | orderNoticeReceived
   | referredToGIC
   /-- s. 25.2(4) notice: consideration complete, no order -/
   | cleared
@@ -104,10 +111,10 @@ inductive Stage where
   | blockedByGIC
   deriving Repr, DecidableEq, BEq
 
-/-- s. 25.2(2): after a s. 25.2(1) notice, a proposed investment may not be
-implemented until a s. 25.2(4) notice, a s. 25.3(6)(b) or (c) notice, or a s. 25.4
-order authorizing it. s. 25.3(3): the same once an order under s. 25.3(1) is
-made. -/
+/-- s. 25.2(2): once a s. 25.2(1) notice is received, a proposed investment may
+not be implemented until a s. 25.2(4) notice, a s. 25.3(6)(b) or (c) notice, or a
+s. 25.4 order authorizing it is received. s. 25.3(3): the same (without the
+s. 25.2(4) notice) once the notice of a s. 25.3(1) order is received. -/
 def mayImplement : Stage → Bool
   | .noNotice => true
   | .cleared => true

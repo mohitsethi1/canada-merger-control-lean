@@ -111,18 +111,35 @@ example : noticeStillEffective ⟨2026, 3, 1⟩ ⟨2027, 3, 2⟩ = false := by d
 
 -- 1 controls 2 and 3; 4 is the Crown and controls 5 and 6.
 def group : Group :=
-  [{ id := 1 }, { id := 2, controller := some 1 }, { id := 3, controller := some 1 },
-   { id := 4, isCrown := true }, { id := 5, controller := some 4 }, { id := 6, controller := some 4 },
-   { id := 7, controller := some 2 }]
+  [{ id := 1 }, { id := 2, controllers := [1] }, { id := 3, controllers := [1] },
+   { id := 4, isCrown := true }, { id := 5, controllers := [4] }, { id := 6, controllers := [4] },
+   { id := 7, controllers := [2] }]
 
 example : affiliatedPartIX group 2 3 = true := by decide +kernel
 example : affiliatedPartIX group 7 3 = true := by decide +kernel
 example : isSubsidiaryOf group 7 1 = true := by decide +kernel
 -- s. 2(3): a corporation is not a "subsidiary" of an individual who controls
 -- it, but the two are affiliated (s. 2(2)(c)).
-def founderGroup : Group := [{ id := 1, isIndividual := true }, { id := 2, controller := some 1 }]
+def founderGroup : Group := [{ id := 1, isIndividual := true }, { id := 2, controllers := [1] }]
 example : isSubsidiaryOf founderGroup 2 1 = false := by decide +kernel
 example : affiliated founderGroup 2 1 = true := by decide +kernel
+-- s. 2(4)(c): 2 and 3 both control partnership 1 (profits, assets on dissolution).
+-- s. 2(2)(b) then makes 2 and 3 affiliates, and 4, which 3 controls, as well.
+def twoControllers : Group :=
+  [{ id := 1, controllers := [2, 3] }, { id := 2 }, { id := 3 }, { id := 4, controllers := [3] }]
+example : isSubsidiaryOf twoControllers 1 2 = true := by decide +kernel
+example : isSubsidiaryOf twoControllers 1 3 = true := by decide +kernel
+example : affiliated twoControllers 2 3 = true := by decide +kernel
+example : affiliated twoControllers 2 4 = true := by decide +kernel
+example : isSubsidiaryOf twoControllers 4 2 = false := by decide +kernel
+-- s. 2(2)(c): an individual is affiliated only with what that individual controls.
+def individualAndCo : Group :=
+  [{ id := 1, controllers := [2, 3] }, { id := 2, isIndividual := true }, { id := 3 }]
+example : affiliated individualAndCo 2 1 = true := by decide +kernel
+example : affiliated individualAndCo 2 3 = false := by decide +kernel
+-- s. 2(2)(a): two entities controlled by the same individual are affiliates.
+example : affiliated [{ id := 1, isIndividual := true }, { id := 2, controllers := [1] },
+  { id := 3, controllers := [1] }] 2 3 = true := by decide +kernel
 -- s. 108(2): Crown control alone does not affiliate for Part IX ...
 example : affiliatedPartIX group 5 6 = false := by decide +kernel
 -- ... but it does for s. 113.

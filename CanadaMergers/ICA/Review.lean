@@ -100,9 +100,9 @@ structure Target where
   culturalBusiness : Bool := false
   /-- s. 15(a) and Investment Canada Regulations, Schedule IV: a prescribed
   specific type of business activity related to Canada's cultural heritage or
-  national identity. The Schedule IV activities are also those in paragraphs (a)
-  to (d) of "cultural business", so this flag alone brings in the cultural
-  business limits. Do not set either flag for a business whose sole activity is
+  national identity. The Schedule IV activities are taken to be those in
+  paragraphs (a) to (d) of "cultural business", so this flag alone brings in the
+  cultural business limits (CHOICES.md, item 19). Do not set either flag for a business whose sole activity is
   printing or typesetting (paragraph (a) leaves it out). -/
   prescribedCulturalActivity : Bool := false
   /-- s. 14.1(6) "controlled by a WTO investor", immediately before
@@ -130,7 +130,7 @@ structure Values where
   /-- s. 14(2), for s. 28(1)(d)(ii): value of the assets of the entity carrying
   on the Canadian business and all other entities in Canada whose control is
   acquired. If this or `allAssets` is left out, `check` asks for both, unless the
-  answer does not depend on them (for example, under s. 14.1(4)). -/
+  limit does not depend on them (ss. 14.1(4), 14.11(2)). -/
   canadianAssets : Option CAD := none
   /-- s. 14(2): value of the assets of all entities whose control is acquired in
   the transaction -/
@@ -237,7 +237,7 @@ def applicableLimit (inv : InvestorProfile) (t : Target) (para : String) (amount
 investment is implemented (see `annualAmounts`). -/
 def check (c : Case) (amounts : AnnualAmounts) : Result :=
   let s10_2Same := c.s10.c_realizationOfSecurityApproved || c.s10.f_crown || c.s10.h_bankActXII01
-  let pIV1 := !c.s10_2 && !s10_2Same && !c.investor.canadian
+  let pIV1 := !c.s10_2 && !s10_2Same && (!c.investor.canadian || c.investor.notCanadianS26_2_11)
   let s15 := c.target.prescribedCulturalActivity
   let warn : List Note :=
     (if c.investor.tradeAgreement && !c.investor.wto then
@@ -246,8 +246,9 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
       [⟨"ss. 14.1(6), 14.11(6)", "the target is flagged as controlled by a trade agreement investor but not by a WTO investor. If that controller is also a WTO investor, set both flags."⟩] else [])
   let deemed := c.investor.deemedCanadianS26_3 && !c.target.prescribedCulturalActivity
   if c.investor.canadian then
-    { outcome := .notApplicable, partIV1Applies := false,
-      notes := [⟨"s. 3, ss. 11, 14, 25.1", "Parts III, IV and IV.1 apply to investments by non-Canadians; check s. 26(2.11) and (3.1) for Part IV.1"⟩] }
+    { outcome := .notApplicable, partIV1Applies := pIV1,
+      notes := [if c.investor.notCanadianS26_2_11 then ⟨"s. 26(2.11)", "not a Canadian for Part IV.1 only; Parts III and IV do not apply"⟩
+        else ⟨"s. 3, ss. 11, 14, 25.1", "Parts III, IV and IV.1 apply to investments by non-Canadians"⟩] }
   else if !(c.s10.found.isEmpty) || c.s10_2 then
     { outcome := .exempt, partIV1Applies := pIV1,
       notes := c.s10.found ++
@@ -272,11 +273,12 @@ def check (c : Case) (amounts : AnnualAmounts) : Result :=
     if c.s10_1_1 then
       { notify (warn ++ [⟨"s. 10(1.1)", "Part IV, including s. 15, does not apply (realization of security)"⟩]) with s15Possible := false }
     else
-    -- s. 14.1(4) applies "despite paragraphs 14(1)(c) and (d)", so the s. 14(2)
-    -- split is not needed for an indirect acquisition by or from a WTO investor.
-    let wtoIndirect := m == .dII && !c.target.isCultural &&
-      (c.investor.wto || c.target.controlledByWTOInvestor)
-    let para? := if wtoIndirect then some "d" else s14Paragraph m c.values
+    -- ss. 14.1(4) and 14.11(2) treat s. 14(1)(c) and (d) alike, so the s. 14(2)
+    -- split is not needed for an indirect acquisition within either of them.
+    let noSplit := m == .dII && !c.target.isCultural &&
+      (c.investor.wto || c.target.controlledByWTOInvestor ||
+        (!c.investor.soe && (c.investor.tradeAgreement || c.target.controlledByTradeAgreementInvestor)))
+    let para? := if noSplit then some "d" else s14Paragraph m c.values
     match para? with
     | none => { outcome := .needsInput "s. 14(2): Canadian assets and all assets acquired", partIV1Applies := pIV1, notes := warn }
     | some para =>

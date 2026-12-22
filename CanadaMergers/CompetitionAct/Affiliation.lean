@@ -6,8 +6,8 @@ import CanadaMergers.Common.Basic
 Source: Competition Act, R.S.C. 1985, c. C-34, s. 2, current to 2026-11-29
 (source/competition-act-s2-and-part-VIII-mergers.md).
 
-You describe a corporate group as a list of nodes, each naming the entity
-or individual that controls it directly. The control tests of s. 2(4) are
+You describe a corporate group as a list of members, each naming the entities
+or individuals that control it directly. The control tests of s. 2(4) are
 provided as helpers so you can check each link; the affiliation rules of
 s. 2(2) are then applied to the whole chain.
 -/
@@ -45,14 +45,15 @@ def nonCorporationControlled (profitsShare assetsOnDissolutionShare : Share) : B
 
 /-! ## Groups and affiliation, s. 2(2)–(3) -/
 
-/-- A member of a corporate group. `controller` is the id of the entity or
-individual that controls this node directly under s. 2(4); control through
-subsidiaries follows from the chain ("directly or indirectly, whether through
-one or more subsidiaries or otherwise"). -/
+/-- A member of a corporate group. `controllers` are the ids of every entity or
+individual that controls this member directly under s. 2(4). There is usually one,
+but there can be more: under s. 2(4)(c), for example, one holder may be entitled
+to more than 50% of the profits and another to more than 50% of the assets on
+dissolution. Control through subsidiaries is worked out from these links. -/
 structure Node where
   id : Nat
   name : String := ""
-  controller : Option Nat := none
+  controllers : List Nat := []
   /-- Her Majesty in right of Canada or a province (relevant to s. 108(2)). -/
   isCrown : Bool := false
   isIndividual : Bool := false
@@ -60,55 +61,55 @@ structure Node where
 
 abbrev Group := List Node
 
-def findNode (g : Group) (i : Nat) : Option Node := g.find? (fun n => n.id == i)
+/-- Everything reached from `seen` by following `step`. `fuel` bounds the number
+of rounds. -/
+def reach (step : Nat → List Nat) : Nat → List Nat → List Nat
+  | 0, seen => seen
+  | fuel + 1, seen =>
+    match (seen.flatMap step).filter (fun i => !seen.contains i) with
+    | [] => seen
+    | next => reach step fuel (seen ++ next.eraseDups)
 
-/-- The node itself followed by everyone who controls it, directly or
-indirectly (s. 2(3), 2(4)). `fuel` bounds the chain length. -/
-def controlChain (g : Group) : Nat → Nat → List Nat
-  | 0, i => [i]
-  | fuel + 1, i =>
-    match (findNode g i).bind (fun n => n.controller) with
-    | some p => i :: controlChain g fuel p
-    | none => [i]
+def controllersOf (g : Group) (i : Nat) : List Nat :=
+  (g.filter (·.id == i)).flatMap (·.controllers)
 
-def defaultFuel : Nat := 64
+def controlledBy (g : Group) (i : Nat) : List Nat :=
+  (g.filter (·.controllers.contains i)).map (·.id)
 
-def isCrownId (g : Group) (i : Nat) : Bool :=
-  match findNode g i with
-  | some n => n.isCrown
-  | none => false
+/-- s. 2(4): `a` controls `b`, directly or through others. -/
+def controls (g : Group) (a b : Nat) : Bool :=
+  a != b && (reach (controllersOf g) (g.length + 1) [b]).contains a
 
-/-- s. 2(3): `a` is a subsidiary of the entity `b` if it is controlled
-(directly or indirectly) by `b`. An individual is not an entity (s. 2(1)), so
-the answer is false if `b` is marked `isIndividual`. -/
-def isSubsidiaryOf (g : Group) (a b : Nat) : Bool :=
-  a != b && !((findNode g b).any (·.isIndividual)) && (controlChain g defaultFuel a).contains b
+def isIndividualId (g : Group) (i : Nat) : Bool := g.any (fun n => n.id == i && n.isIndividual)
 
-/-- s. 2(2)(a)–(c): two members are affiliated if one is the subsidiary of
-the other, both are subsidiaries of the same entity, each is controlled by
-the same entity or individual, or (para. (b)) both are affiliated with the
-same entity at the same time; an individual is affiliated with an entity it
-controls (para. (c)). For a group described by direct-control links, all of
-these come to: the two share a common controller, or one controls the other.
+def isCrownId (g : Group) (i : Nat) : Bool := g.any (fun n => n.id == i && n.isCrown)
 
-This assumes each member has at most one controller. An entity other than a
-corporation can have two under s. 2(4)(c): one entitled to more than 50% of its
-profits, another to more than 50% of its assets on dissolution. If both are
-entities, s. 2(2)(b) deems them affiliated with each other. The model does not
-capture that, so check that case by hand.
+/-- s. 2(3): `a` is a subsidiary of the entity `b` if `b` controls it. An
+individual is not an entity (s. 2(1)), so the answer is false if `b` is marked
+`isIndividual`. -/
+def isSubsidiaryOf (g : Group) (a b : Nat) : Bool := !isIndividualId g b && controls g b a
+
+/-- s. 2(2). Two members are affiliated if one controls the other (paras. (a),
+(c)). Two entities are also affiliated if the same entity or individual controls
+both (para. (a)), or if each is affiliated with the same entity (para. (b)). So
+two entities are affiliated whenever a chain of control links, followed up or
+down, joins them. An individual is affiliated only with the entities that
+individual controls (para. (c)).
 
 `ignoreCrown := true` applies s. 108(2): for Part IX (except s. 113), entities
 are not affiliated by reason only that both are controlled by Her Majesty in
 right of Canada or a province. It does not remove the link between Her Majesty
 and an entity she controls, because that link does not depend on both being
-controlled by her. This treats Her Majesty as an "entity or individual", as
-ss. 2(4)(a) and 108(2) presuppose; the s. 2(1) definition of "entity" does not
-name her. -/
+controlled by her (CHOICES.md, item 4). -/
 def affiliated (g : Group) (a b : Nat) (ignoreCrown : Bool := false) : Bool :=
-  if a == b then false else
-  let ca := controlChain g defaultFuel a
-  let cb := controlChain g defaultFuel b
-  ca.any (fun x => cb.contains x && !(ignoreCrown && isCrownId g x && x != a && x != b))
+  let notEntity (i : Nat) := isIndividualId g i || isCrownId g i
+  if a == b then false
+  else if controls g a b || controls g b a then true
+  else if notEntity a || notEntity b then false
+  else
+    let step (i : Nat) : List Nat :=
+      if ignoreCrown && isCrownId g i then [] else controllersOf g i ++ controlledBy g i
+    (reach step (2 * g.length + 1) [a]).contains b
 
 /-- Affiliation as used in Part IX other than s. 113 (s. 108(2)). -/
 def affiliatedPartIX (g : Group) (a b : Nat) : Bool := affiliated g a b true

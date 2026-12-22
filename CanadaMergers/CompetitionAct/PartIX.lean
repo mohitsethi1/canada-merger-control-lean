@@ -68,7 +68,7 @@ inductive Transaction where
   are the votes carried by the voting shares held by the acquirer(s) together
   with their affiliates, as a share of the votes attached to all outstanding
   voting shares. For `before`, that is a reading: s. 110(3)(b)(iii) mentions only
-  "the person or persons" acquiring (README, item 9). -/
+  "the person or persons" acquiring (CHOICES.md, item 3). -/
   | shares (corp : TargetSize) (operatingBusiness : Bool) (publiclyTraded : Bool)
       (before after : Share)
   /-- s. 110(3.1): one transaction completed through both an acquisition of
@@ -257,7 +257,7 @@ def transactionSizeMet (cfg : Config) : Transaction → Bool
       -- s. 110(2) on the assets alone, or the aggregated figures (s. 110(3.1))
       -- where the share part is an acquisition referred to in s. 110(3)
       -- (i.e. its voting test is met). Reading 110(3.1) as requiring the
-      -- 110(3)(b) test for the share part is an interpretation; see README.
+      -- 110(3)(b) test for the share part is one reading (CHOICES.md, item 1).
       op && (sizeExceeds cfg.transactionThreshold a ||
         (votingTestMet pub before after &&
           sizeExceeds cfg.transactionThreshold

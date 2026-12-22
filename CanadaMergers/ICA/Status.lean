@@ -193,13 +193,18 @@ structure InvestorProfile where
   a corporation that is only deemed Canadian under s. 26(3); use
   `deemedCanadianS26_3` instead. -/
   canadian : Bool := false
+  /-- s. 26(2.11): the Minister has determined that this Canadian-controlled entity
+  is not one for the purposes of Part IV.1. Leave `canadian` set: Parts III and IV
+  still do not apply. -/
+  notCanadianS26_2_11 : Bool := false
   /-- s. 26(3): a publicly traded Canadian corporation that the Minister has
   notified is deemed a Canadian "for the purpose of making any investment
   described in subsection 14(1)", except one in a prescribed cultural
-  activity. The deeming lasts only while the material facts stay substantially
-  unchanged, and for no more than two years from the notification (s. 26(5)),
-  so do not set this after that. It does not apply for Part IV.1 (s. 26(3.1))
-  or to the establishment of a new business. -/
+  activity. `check` takes that to be any acquisition of control, whatever its
+  value (CHOICES.md, item 16). The deeming lasts only while the material facts
+  stay substantially unchanged, and for no more than two years from the
+  notification (s. 26(5)), so do not set this after that. It does not apply
+  for Part IV.1 (s. 26(3.1)) or to the establishment of a new business. -/
   deemedCanadianS26_3 : Bool := false
   /-- s. 14.1(6) "WTO investor". Set it whenever the definition is met, including
   for a trade agreement investor or a state-owned enterprise: a government of a

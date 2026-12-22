@@ -19,7 +19,6 @@ inductive Kind where
   | penalty
   | exemption
   | applicationGate
-  | saving
   deriving Repr, DecidableEq
 
 structure Rule where

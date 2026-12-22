@@ -29,7 +29,7 @@ FILES = [
     ("source/national-security-review-regulations.md", "SOR-2009-271.xml"),
     ("source/notifiable-transactions-regulations.md", "SOR-87-348.xml"),
 ]
-# Sections of the Interpretation Act that the code or the README relies on:
+# Sections of the Interpretation Act that the code relies on:
 # s. 3 (it applies to every enactment), s. 14 (marginal notes), ss. 26-30 and
 # 35 (time and holidays), and s. 37 (the meaning of "year").
 INTERPRETATION = ["3", "14", "26", "27", "28", "29", "30", "35", "37"]

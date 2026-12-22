@@ -53,8 +53,9 @@ def booksDateUsable (asOf referenceDate : Date) : Bool :=
 
 /-! ## Assets, s. 4 -/
 
-/-- Inputs for one person's assets in Canada, in Canadian dollars at the
-Bank of Canada rate on the determination date (s. 4(3)–(4)). -/
+/-- Inputs for one person's assets in Canada, in Canadian dollars. Convert at the
+Bank of Canada noon rate for the date on which the assets are measured
+(s. 4(3)–(4)). -/
 structure AssetFigures where
   /-- assets in Canada as stated in the statements (s. 8(2), s. 10), before
   the deductions below -/
@@ -82,6 +83,8 @@ def AssetFigures.value (a : AssetFigures) : CAD :=
 
 /-! ## Gross revenues, s. 5 -/
 
+/-- Inputs for one person's revenues, in Canadian dollars. Convert at the Bank of
+Canada noon rate for the last day of the annual period (s. 5(3)–(4)). -/
 structure RevenueFigures where
   /-- s. 5(1)(a): from the sale or lease of goods (only amounts properly
   included in revenue under the accounting principles in s. 3(a)) -/

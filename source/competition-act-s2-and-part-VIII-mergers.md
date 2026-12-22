@@ -1,6 +1,6 @@
 # Competition Act (R.S.C., 1985, c. C-34) — s. 2, s. 2.1 and Part VIII (Mergers, ss. 91–103; General, ss. 103.1–103.3 and 104)
 
-> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-22 the sections below were compared by script with the official XML (C-34.xml, last amended 2026-03-26), with no differences in words or punctuation. The README says what the comparison leaves out.
+> Unofficial copy of the Justice Laws consolidation current to 2026-11-29. On 2026-12-22 the sections below were compared by script with the official XML (C-34.xml, last amended 2026-03-26), with no differences in words or punctuation. `tools/verify_official.py` says what the comparison leaves out.
 
 Source: Justice Laws website. Formatting: section numbers are in bold and defined terms in italics; "Marginal note:" lines are the marginal notes; the amendment history of each section is on one line.
 
