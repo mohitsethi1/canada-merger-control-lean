@@ -1,0 +1,33 @@
+name: official-text
+
+# Downloads the official XML of each statute from Justice Laws and compares it
+# word for word with the copies in source/ (tools/verify_official.py).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "source/**"
+      - "tools/**"
+      - ".github/workflows/official-text.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the official XML
+        run: |
+          mkdir -p xml
+          for code in C-34 I-21.8 I-21; do
+            curl -fsSL --connect-timeout 20 --max-time 120 --retry 5 --retry-all-errors --retry-delay 5 -o "xml/$code.xml" "https://laws-lois.justice.gc.ca/eng/XML/$code.xml"
+          done
+          for code in SOR-85-611 SOR-2009-271 SOR-87-348; do
+            curl -fsSL --connect-timeout 20 --max-time 120 --retry 5 --retry-all-errors --retry-delay 5 -o "xml/$code.xml" "https://laws-lois.justice.gc.ca/eng/XML/$code.xml"
+          done
+          ls -l xml
+      - name: Compare with source/
+        run: python3 tools/verify_official.py xml

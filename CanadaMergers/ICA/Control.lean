@@ -1,0 +1,121 @@
+import CanadaMergers.Common.Basic
+import CanadaMergers.Common.Judgment
+import CanadaMergers.ICA.Status
+
+/-!
+# Investment Canada Act — acquisition of control (s. 28)
+
+- s. 28(1): the only ways a non-Canadian acquires control of a Canadian
+  business (paragraphs (a), (b), (c) and subparagraphs (d)(i), (d)(ii)).
+- s. 28(2): direct and indirect control of entities.
+- s. 28(3): presumptions about acquisition of control.
+- s. 28(4)–(6.3): ministerial determinations and declarations, taken as input.
+-/
+
+namespace CanadaMergers.ICA
+
+open CanadaMergers
+
+/-- s. 28(1): the manner in which control is acquired. -/
+inductive Manner where
+  /-- s. 28(1)(a): voting shares of a corporation incorporated in Canada
+  carrying on the Canadian business -/
+  | a
+  /-- s. 28(1)(b): voting interests of a non-corporate entity carrying on the
+  business or controlling an entity that does, with no acquisition of
+  control of any corporation -/
+  | b
+  /-- s. 28(1)(c): all or substantially all of the assets used in carrying on
+  the Canadian business -/
+  | c
+  /-- s. 28(1)(d)(i): voting interests of an entity that controls an entity in
+  Canada carrying on the business, with no acquisition of control of a
+  corporation incorporated outside Canada that controls it (an indirect
+  acquisition through a Canadian parent) -/
+  | dI
+  /-- s. 28(1)(d)(ii): the same, where control of a corporation incorporated
+  outside Canada is acquired (an indirect acquisition) -/
+  | dII
+  deriving Repr, DecidableEq, BEq
+
+/-- s. 28(1): which manner applies, from plain facts. -/
+structure AcquisitionFacts where
+  /-- acquiring assets rather than voting interests -/
+  assetDeal : Bool := false
+  /-- s. 28(1)(c): the assets are "all or substantially all" of those used in
+  the Canadian business (a judgment) -/
+  allOrSubstantiallyAll : Finding := .undetermined
+  /-- the entity whose voting interests are acquired carries on the Canadian
+  business itself (rather than controlling another entity that does) -/
+  acquiredEntityCarriesOnBusiness : Bool := true
+  acquiredEntityIsCorporation : Bool := true
+  acquiredEntityIncorporatedInCanada : Bool := true
+  /-- control of a corporation incorporated outside Canada that controls the
+  entity in Canada is acquired -/
+  acquiresForeignParentCorporation : Bool := false
+  /-- s. 28(1)(b): no acquisition of control of any corporation -/
+  acquiresAnyCorporation : Bool := true
+  deriving Repr
+
+/-- Returns the manner, or `none` when the facts are not one of the s. 28(1)
+manners (in which case, under s. 28(1), there is no acquisition of control of
+a Canadian business). An asset deal whose "all or substantially all" finding
+is still undetermined also returns `none`; check `mannerUndetermined` first,
+because that `none` means "not decided yet", not "no control". -/
+def mannerOf (f : AcquisitionFacts) : Option Manner :=
+  if f.assetDeal then
+    if f.allOrSubstantiallyAll == .met then some .c else none
+  else if f.acquiredEntityCarriesOnBusiness && f.acquiredEntityIsCorporation &&
+          f.acquiredEntityIncorporatedInCanada then some .a
+  else if !f.acquiresAnyCorporation then some .b
+  else if f.acquiresForeignParentCorporation then some .dII
+  else some .dI
+
+/-- True when `mannerOf` cannot answer yet: an asset deal with the "all or
+substantially all" finding (s. 28(1)(c)) undetermined. -/
+def mannerUndetermined (f : AcquisitionFacts) : Bool :=
+  f.assetDeal && f.allOrSubstantiallyAll == .undetermined
+
+/-- s. 14(1): direct acquisitions are those under s. 14(1)(a) and (b)
+(manners (a), (b), (c), (d)(i)); indirect acquisitions are (d)(ii). -/
+def Manner.isIndirect : Manner → Bool
+  | .dII => true
+  | _ => false
+
+/-- s. 28(2)(b): an entity controls another entity directly where it owns a
+majority of the voting interests, or, for a corporation, owns less than a
+majority but controls it in fact through ownership of one-third or more of
+its voting shares. -/
+def controlsDirectly (kind : EntityKind) (owned : Share) (controlsInFact : Finding) : Finding :=
+  if owned.isMajority then .met
+  else if kind == .corporation && owned.geFrac 1 3 then controlsInFact
+  else .notMet
+
+/-- s. 28(3), with any ministerial determination or declaration under
+s. 28(4), (4.1), (5), (6.1) or (6.2) taking precedence.
+
+`acquired` is the voting interests (or undivided ownership interests in voting
+shares) held after the acquisition. `notControlledInFact` is whether it can
+be established that, on the acquisition, the corporation is not controlled in
+fact by the acquirer through the ownership of voting shares (s. 28(3)(c)). -/
+def acquiresControl (kind : EntityKind) (acquired : Share)
+    (notControlledInFact : Finding := .undetermined)
+    (ministerial : Option Bool := none) : Finding :=
+  match ministerial with
+  | some true => .met
+  | some false => .notMet
+  | none =>
+    if acquired.isMajority then .met                        -- s. 28(3)(a)
+    else if kind != .corporation then .notMet               -- s. 28(3)(b)
+    else if acquired.geFrac 1 3 then                        -- s. 28(3)(c)
+      if notControlledInFact == .met then .notMet else .met
+    else .notMet                                            -- s. 28(3)(d)
+
+/-- Which provision of s. 28(3) applied, for the report. -/
+def acquiresControlCite (kind : EntityKind) (acquired : Share) : String :=
+  if acquired.isMajority then "s. 28(3)(a): deemed acquisition of control"
+  else if kind != .corporation then "s. 28(3)(b): deemed not an acquisition of control"
+  else if acquired.geFrac 1 3 then "s. 28(3)(c): presumed acquisition of control unless not controlled in fact"
+  else "s. 28(3)(d): deemed not an acquisition of control"
+
+end CanadaMergers.ICA

@@ -1,0 +1,6 @@
+.lake/
+build/
+__pycache__/
+
+# Local copies of the deal template
+Checks/Local*.lean

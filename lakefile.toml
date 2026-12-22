@@ -1,0 +1,12 @@
+name = "CanadaMergers"
+defaultTargets = ["CanadaMergers", "Tests", "Checks"]
+
+[[lean_lib]]
+name = "CanadaMergers"
+
+[[lean_lib]]
+name = "Tests"
+
+[[lean_lib]]
+name = "Checks"
+globs = ["Checks.+"]

@@ -1,0 +1,174 @@
+import CanadaMergers.Common.Basic
+import CanadaMergers.Common.Date
+import CanadaMergers.Common.Judgment
+
+/-!
+# Investment Canada Act, Part IV — net benefit review timeline and factors
+
+Computed: the s. 13 receipt window, the s. 15 cultural window, the s. 18(3)
+deemed-complete date, and the deadlines in ss. 21–23, including the
+extensions in s. 21(2)–(8) when a national security notice or order
+intervenes, and the deemed approval in s. 21(9) and s. 22(4).
+
+Judgment, taken as input: whether the Minister is satisfied that the
+investment is likely to be of net benefit to Canada (s. 21(1)), with the
+s. 20 factors listed.
+-/
+
+namespace CanadaMergers.ICA.NetBenefit
+
+open CanadaMergers
+
+/-- s. 20: factors to be taken into account, where relevant. -/
+def s20Factors : List Factor := [
+  ⟨"s. 20(a)", "effect on the level and nature of economic activity in Canada, including employment, resource processing, use of Canadian parts, components and services, and exports"⟩,
+  ⟨"s. 20(b)", "degree and significance of participation by Canadians in the Canadian business and in the industry in Canada"⟩,
+  ⟨"s. 20(c)", "effect on productivity, industrial efficiency, technological development, product innovation and product variety in Canada, including on intellectual property whose development was funded by the Government of Canada"⟩,
+  ⟨"s. 20(d)", "effect on competition within any industry in Canada"⟩,
+  ⟨"s. 20(e)", "compatibility with national industrial, economic and cultural policies, taking into account provincial objectives, including the effect on the use and protection of personal information about Canadians"⟩,
+  ⟨"s. 20(f)", "contribution to Canada's ability to compete in world markets"⟩
+]
+
+/-- s. 15(b): for a notifiable investment in a prescribed cultural activity,
+the last day for a Governor in Council order for review and the Director's
+notice for review: 45 days after the s. 13(1)(a) certified date. -/
+def s15Deadline (s13CertifiedDate : Date) : Date := s13CertifiedDate.addDays 45
+
+/-- s. 12: last day for a notice where the investment is implemented first:
+30 days after implementation. -/
+def notificationDeadline (implemented : Date) : Date := implemented.addDays 30
+
+/-- s. 17(2)(b): for an indirect acquisition (s. 28(1)(d)(ii)) or after a
+hardship notice, last day for the application if implemented first. -/
+def postClosingApplicationDeadline (implemented : Date) : Date := implemented.addDays 30
+
+/-- s. 18(3): if the Director sends neither a receipt nor an
+incomplete-application notice within 15 days after receiving the application,
+it is deemed complete as of the day received. Returns the day after which
+that deeming takes hold. -/
+def deemedCompleteAfter (received : Date) : Date := received.addDays 15
+
+/-- National security events during a net benefit review (s. 21(2)–(8)). All
+dates are optional. A s. 25.2(1) notice counts only if sent before the end of
+the 45-day period (s. 21(2), (3)) or, after a s. 22 notice, the 30-day period
+(s. 22(3)); `decisionDeadline` ignores one sent later. -/
+structure NSEvents where
+  /-- s. 25.2(1) notice sent -/
+  notice : Option Date := none
+  /-- s. 25.3(1) order made -/
+  order : Option Date := none
+  /-- s. 25.3(7) extension notice sent (for the s. 25.3(7) prescribed period,
+  Regulations s. 5.1), and any agreed further period -/
+  extensionNotice : Option Date := none
+  extensionAgreedEnd : Option Date := none
+  /-- s. 25.3(6)(b) or (c) notice sent -/
+  clearedNotice : Option Date := none
+  /-- referral to the Governor in Council under s. 25.3(6)(a) or (7) -/
+  referral : Option Date := none
+  /-- day the Governor in Council takes a measure under s. 25.4(1) -/
+  gicMeasure : Option Date := none
+  deriving Repr
+
+structure Timeline where
+  /-- s. 18(1) certified date -/
+  certified : Date
+  /-- s. 22(1): extension notice sent within the 45 days -/
+  s22Notice : Option Date := none
+  /-- s. 21(2)–(8), s. 22(1): any further period agreed with the applicant -/
+  agreedEnd : Option Date := none
+  ns : NSEvents := {}
+  deriving Repr
+
+def earlier (a b : Date) : Date := if a.le b then a else b
+
+/-- The end of the period from which s. 21(2)–(8) count 30 days, given a base
+period end. -/
+def nsAdjusted (ns : NSEvents) : Option (String × Date) :=
+  match ns.order with
+  | some o =>
+    match ns.clearedNotice with
+    | some c => some ("s. 21(4) or (7)", c.addDays 30)
+    | none =>
+      match ns.referral with
+      | some r =>
+        let gicEnd := r.addDays 20                                   -- Regs s. 6
+        let first := match ns.gicMeasure with
+          | some g => earlier g gicEnd
+          | none => gicEnd
+        some ("s. 21(5) or (8)", first.addDays 30)
+      | none =>
+        let periodEnd := match ns.extensionAgreedEnd, ns.extensionNotice with
+          | some a, _ => a                                           -- s. 25.3(7) agreed
+          | none, some e => e.addDays 45                             -- Regs s. 5.1
+          | none, none => o.addDays 45                               -- Regs s. 5
+        some ("s. 21(3) or (6)", periodEnd.addDays 30)
+  | none =>
+    match ns.notice with
+    | some n => some ("s. 21(2)", (n.addDays 45).addDays 30)        -- Regs s. 4(a)
+    | none => none
+
+/-- The last day for the Minister's s. 21(1) or s. 22(2) notice. If no notice is
+sent by then, the Minister is deemed satisfied (s. 21(9), s. 22(4)), unless a
+s. 23(1) notice has been sent. Returns the provision and the date. -/
+def decisionDeadline (t : Timeline) : String × Date :=
+  let windowEnd := match t.s22Notice with
+    | some n => n.addDays 30
+    | none => t.certified.addDays 45
+  let nsInTime := match t.ns.notice with
+    | some n => n.lt windowEnd || n == windowEnd
+    | none => true
+  match t.agreedEnd with
+  | some a => ("agreed further period", a)
+  | none =>
+    match (if nsInTime then nsAdjusted t.ns else none) with
+    | some r => r
+    | none =>
+      match t.s22Notice with
+      | some n => ("s. 22(1)", n.addDays 30)
+      | none => ("s. 21(1)", t.certified.addDays 45)
+
+/-- s. 23(1): after a notice that the Minister is not satisfied, 30 days to
+make representations and submit undertakings (or an agreed further period). -/
+def representationsDeadline (s23Notice : Date) (agreed : Option Date := none) : Date :=
+  match agreed with
+  | some a => a
+  | none => s23Notice.addDays 30
+
+/-- Outcome of the review, given the decision inputs. -/
+inductive Decision where
+  /-- s. 21(1), s. 22(2), s. 23(3)(a): satisfied -/
+  | satisfied
+  /-- s. 21(9), s. 22(4): deemed satisfied -/
+  | deemedSatisfied
+  /-- s. 23(3)(b): confirmed not satisfied; s. 24: do not implement or divest -/
+  | notSatisfied
+  /-- review not finished -/
+  | pending
+  deriving Repr, DecidableEq, BEq
+
+structure DecisionInput where
+  timeline : Timeline
+  /-- the day as at which you are asking -/
+  asOf : Date
+  /-- Minister's satisfaction notice under s. 21(1) or s. 22(2) -/
+  satisfiedNotice : Option Date := none
+  /-- s. 23(1) notice that the Minister is not satisfied -/
+  s23Notice : Option Date := none
+  /-- the s. 23(3) result once given: true for (a), false for (b) -/
+  s23Result : Option Bool := none
+  deriving Repr
+
+def decision (i : DecisionInput) : Decision :=
+  let deadline := (decisionDeadline i.timeline).2
+  match i.satisfiedNotice with
+  | some _ => .satisfied
+  | none =>
+    match i.s23Notice with
+    | some _ =>
+      match i.s23Result with
+      | some true => .satisfied
+      | some false => .notSatisfied
+      | none => .pending
+    | none => if deadline.lt i.asOf then .deemedSatisfied else .pending
+
+end CanadaMergers.ICA.NetBenefit

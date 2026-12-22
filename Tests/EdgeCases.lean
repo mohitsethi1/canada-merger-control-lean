@@ -1,0 +1,164 @@
+import CanadaMergers.CompetitionAct.PartIX
+import CanadaMergers.CompetitionAct.WaitingPeriod
+import CanadaMergers.ICA.Review
+import CanadaMergers.ICA.NetBenefit
+
+/-! Boundary and edge-case tests: amounts exactly at a threshold, dates on a
+weekend or in a leap year, and rules that are easy to misapply. All facts are
+hypothetical. -/
+
+namespace Tests.EdgeCases
+
+open CanadaMergers
+open CanadaMergers.CompetitionAct
+open CanadaMergers.CompetitionAct.PartIX
+
+def cfg : Config := { transactionThreshold := 93 * million }
+def big : PartySize := { assetsInCanada := 500 * million, revenues := 300 * million }
+def t120 : TargetSize := { assetsInCanada := 120 * million, revenuesFromAssets := 60 * million }
+
+/-! ## Part IX amounts: "exceed" means strictly more -/
+
+-- Parties at exactly $400M in both assets and revenues: not more than $400M.
+example : partySizeMet cfg { assetsInCanada := 400 * million, revenues := 400 * million } = false := by decide +kernel
+example : partySizeMet cfg { assetsInCanada := 400 * million + 1, revenues := 0 } = true := by decide +kernel
+-- Target at exactly $93M: not more than $93M.
+example : sizeExceeds cfg.transactionThreshold { assetsInCanada := 93 * million, revenuesFromAssets := 93 * million } = false := by decide +kernel
+example : sizeExceeds cfg.transactionThreshold { assetsInCanada := 93 * million + 1, revenuesFromAssets := 0 } = true := by decide +kernel
+
+-- Private target: 35% is not more than 35%; 36% is.
+example : (check cfg { parties := big, tx := .shares t120 true false (Share.pct 0) (Share.pct 35) }).notifiable = false := by decide +kernel
+example : (check cfg { parties := big, tx := .shares t120 true false (Share.pct 0) (Share.pct 36) }).notifiable = true := by decide +kernel
+-- Public target: exactly 20% is not caught.
+example : (check cfg { parties := big, tx := .shares t120 true true (Share.pct 0) (Share.pct 20) }).notifiable = false := by decide +kernel
+
+-- Already above 50% and buying more: notifiable on the literal reading, with
+-- a warning that the reading is open.
+def topUp : Deal := { parties := big, tx := .shares t120 true false (Share.pct 60) (Share.pct 70) }
+example : (check cfg topUp).notifiable = true := by decide +kernel
+example : (check cfg topUp).notes.any (fun n => n.cite == "s. 110(3)(b)(iii)") = true := by decide +kernel
+
+/-! ## Which exemption reaches which transaction (s. 111) -/
+
+-- s. 111(a) (real property or goods) does not exempt a share deal.
+example : (check cfg { parties := big, tx := .shares t120 true false (Share.pct 0) (Share.pct 40), exemptions := { ordinaryCourse := true } }).notifiable = true := by decide +kernel
+-- s. 111(a) does exempt an asset deal.
+example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { ordinaryCourse := true } }).notifiable = false := by decide +kernel
+-- s. 111(b) (underwriting of shares) does not exempt an asset deal.
+example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { underwriting := true } }).notifiable = true := by decide +kernel
+-- s. 111(c) (gift or succession) reaches any of them.
+example : (check cfg { parties := big, tx := .assets t120 true, exemptions := { giftOrSuccession := true } }).notifiable = false := by decide +kernel
+
+/-! ## s. 115 and mixed deals -/
+
+-- A mixed asset and share deal whose asset leg alone exceeds $93M is still
+-- notifiable even if the share limit was complied with in the last 3 years.
+def mixed : Deal := { parties := big, tx := .assetsAndShares t120 { assetsInCanada := 10 * million, revenuesFromAssets := 0 } true false (Share.pct 0) (Share.pct 40), prior := { sameLimitWithinThreeYears := true } }
+example : (check cfg mixed).notifiable = true := by decide +kernel
+example : (check cfg mixed).s115Relief.isNone = true := by decide +kernel
+-- The same relief does apply to a plain share deal.
+example : (check cfg { parties := big, tx := .shares t120 true false (Share.pct 0) (Share.pct 40), prior := { sameLimitWithinThreeYears := true } }).notifiable = false := by decide +kernel
+
+/-! ## Amalgamations (s. 110(4.1)): two groups must each exceed $93M -/
+
+example : (check cfg { parties := big, tx := .amalgamation t120 true [{ assetsInCanada := 93 * million, revenues := 0 }, { assetsInCanada := 450 * million, revenues := 0 }] }).notifiable = false := by decide +kernel
+example : (check cfg { parties := big, tx := .amalgamation t120 true [{ assetsInCanada := 94 * million, revenues := 0 }, { assetsInCanada := 450 * million, revenues := 0 }] }).notifiable = true := by decide +kernel
+
+/-! ## Carry-forward of the s. 110 amount (s. 110(8)(b)(ii)) -/
+
+-- 2027 has no confirmed amount, so 2026's $93M carries forward.
+example : (Config.carriedForward 2027).map (·.transactionThreshold) = some (93 * million) := by decide +kernel
+-- 2023: 2022 is not included either, so nothing is returned.
+example : (Config.carriedForward 2023).isNone = true := by decide +kernel
+
+/-! ## Dates -/
+
+-- Leap years.
+example : (⟨2028, 2, 28⟩ : Date).addDays 1 = ⟨2028, 2, 29⟩ := by decide +kernel
+example : (⟨2027, 2, 28⟩ : Date).addDays 1 = ⟨2027, 3, 1⟩ := by decide +kernel
+example : (⟨2100, 2, 28⟩ : Date).addDays 1 = ⟨2100, 3, 1⟩ := by decide +kernel
+example : (⟨2028, 2, 29⟩ : Date).addYears 1 = ⟨2029, 2, 28⟩ := by decide +kernel
+
+-- Hostile bid: Bureau notice to the target on Wednesday December 16, 2026.
+-- Ten days later is Saturday December 26, so the target's deadline moves to
+-- Monday December 28 (s. 108(3), Interpretation Act s. 26).
+example : Waiting.hostileTargetDeadline ⟨2026, 12, 16⟩ = ⟨2026, 12, 26⟩ := by decide +kernel
+example : Waiting.hostileTargetDeadlineAdjusted {} ⟨2026, 12, 16⟩ = ⟨2026, 12, 28⟩ := by decide +kernel
+
+-- s. 119: notice given Friday November 27, 2026. One year later is Saturday
+-- November 27, 2027, so a completion on Monday November 29 is still covered;
+-- Tuesday November 30 is not.
+example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2027, 11, 29⟩ = true := by decide +kernel
+example : noticeStillEffective ⟨2026, 11, 27⟩ ⟨2027, 11, 30⟩ = false := by decide +kernel
+
+/-! ## Malformed shares fail every test -/
+
+example : (⟨5, 0⟩ : Share).gtPct 20 = false := by decide +kernel
+example : (⟨150, 100⟩ : Share).gtPct 50 = false := by decide +kernel
+example : (⟨50, 100⟩ : Share).isHalf = true := by decide +kernel
+
+end Tests.EdgeCases
+
+namespace Tests.EdgeCasesICA
+
+open CanadaMergers
+open CanadaMergers.ICA
+
+def y2026 : AnnualAmounts := { wto := 1452 * million, wtoSOE := 578 * million, tradeAgreement := 2179 * million }
+def us : InvestorProfile := { wto := true, tradeAgreement := true }
+def nonWTO : InvestorProfile := {}
+
+/-! ## Amounts exactly at the limit are reviewable ("equal to or greater") -/
+
+example : (check { investor := { wto := true }, investment := .acquireControl .a, values := { assetValue := 0, enterpriseValue := some (1452 * million) } } y2026).outcome == .reviewable := by decide +kernel
+example : (check { investor := { wto := true, soe := true }, investment := .acquireControl .a, values := { assetValue := 578 * million } } y2026).outcome == .reviewable := by decide +kernel
+example : (check { investor := nonWTO, investment := .acquireControl .a, values := { assetValue := 5 * million } } y2026).outcome == .reviewable := by decide +kernel
+example : (check { investor := nonWTO, investment := .acquireControl .a, values := { assetValue := 5 * million - 1 } } y2026).outcome == .notifiable := by decide +kernel
+
+/-! ## s. 10(2): the Crown exemption also takes the investment outside Part IV.1 -/
+
+def crown : Case := { investor := us, investment := .acquireControl .a, values := { assetValue := 0, enterpriseValue := some (3000 * million) }, s10 := { f_crown := true } }
+example : (check crown y2026).outcome == .exempt := by decide +kernel
+example : (check crown y2026).partIV1Applies = false := by decide +kernel
+
+/-! ## s. 26(3): a corporation deemed Canadian -/
+
+def deemed : InvestorProfile := { deemedCanadianS26_3 := true }
+example : (check { investor := deemed, investment := .acquireControl .a, values := { assetValue := 100 * million } } y2026).outcome == .notApplicable := by decide +kernel
+-- Part IV.1 still applies (s. 26(3.1)).
+example : (check { investor := deemed, investment := .acquireControl .a, values := { assetValue := 100 * million } } y2026).partIV1Applies = true := by decide +kernel
+-- The deeming covers investments described in s. 14(1), not a new business.
+example : (check { investor := deemed, investment := .establishNew } y2026).outcome == .notifiable := by decide +kernel
+
+/-! ## Indirect acquisitions (s. 28(1)(d)(ii)) -/
+
+-- Non-WTO investor, $60M of $600M in Canada: reviewable, may close first,
+-- and the s. 16(1) "may not be implemented" note is not added.
+def ind60 : Case := { investor := nonWTO, investment := .acquireControl .dII, values := { assetValue := 60 * million, canadianAssets := some (60 * million), allAssets := some (600 * million) } }
+example : (check ind60 y2026).outcome == .reviewable := by decide +kernel
+example : (check ind60 y2026).notes.any (fun n => n.cite == "s. 16(1)") = false := by decide +kernel
+
+-- The $50M limit is tested on the Canadian assets ($40M), not on the
+-- worldwide figure entered as the asset value ($600M).
+def ind40 : Case := { investor := nonWTO, investment := .acquireControl .dII, values := { assetValue := 600 * million, canadianAssets := some (40 * million), allAssets := some (600 * million) } }
+example : (check ind40 y2026).outcome == .notifiable := by decide +kernel
+
+-- A WTO investor's indirect acquisition is not reviewable (s. 14.1(4)), even
+-- without the s. 14(2) figures.
+example : (check { investor := us, investment := .acquireControl .dII, values := { assetValue := 900 * million } } y2026).outcome == .notifiable := by decide +kernel
+
+-- Exactly half the assets in Canada is not "more than 50%" (s. 14(2)), so the
+-- indirect rule (paragraph (d)) applies.
+example : s14Paragraph .dII { assetValue := 0, canadianAssets := some (300 * million), allAssets := some (600 * million) } = some "d" := by decide +kernel
+
+/-! ## Net benefit: a national security notice sent too late does not extend -/
+
+open CanadaMergers.ICA.NetBenefit
+
+-- Certified March 2, 2026 (45 days to April 16). A s. 25.2(1) notice on
+-- April 20 is after the 45-day period, so it does not extend it (s. 21(2)).
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { notice := some ⟨2026, 4, 20⟩ } }).2 = ⟨2026, 4, 16⟩ := by decide +kernel
+-- Sent on April 16 itself, it is in time and moves the deadline later.
+example : (decisionDeadline { certified := ⟨2026, 3, 2⟩, ns := { notice := some ⟨2026, 4, 16⟩ } }).2 ≠ ⟨2026, 4, 16⟩ := by decide +kernel
+
+end Tests.EdgeCasesICA
